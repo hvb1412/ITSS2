@@ -1,0 +1,12 @@
+{
+  "name": "clubmatch",
+  "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "setup": "npm ci --prefix frontend && npm ci --prefix backend && npm run db:init --prefix backend && npm run db:seed --prefix backend",
+    "dev": "concurrently -k -n WEB,API \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\"",
+    "build": "npm run build --prefix frontend",
+    "test": "npm test --prefix backend"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

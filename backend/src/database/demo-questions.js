@@ -1,0 +1,153 @@
+const option = (content, code, matchingTags = [code]) => ({ content, value: code, matchingTags });
+const choice = (content, value, isExclusive = false) => ({ content, value, isExclusive });
+const undecided = (content) => choice(content, { skip: true }, true);
+const single = (group, criterion, content, options) => ({
+  group, criterion, content, options, type: 'SINGLE_CHOICE', maxSelections: 1,
+});
+const multiple = (group, criterion, content, maxSelections, options) => ({
+  group, criterion, content, options, type: 'MULTIPLE_CHOICE', maxSelections,
+});
+const likertOptions = [
+  'Hoàn toàn không đồng ý', 'Không đồng ý', 'Trung lập', 'Đồng ý', 'Hoàn toàn đồng ý',
+].map((content, index) => choice(content, index + 1));
+const likert = (criterion, content) => ({
+  group: 'PERSONALITY', criterion, content, type: 'LIKERT_SCALE', maxSelections: 1, options: likertOptions,
+});
+
+export const demoQuestions = [
+  multiple('INTEREST', 'fields', 'Bạn quan tâm đến những lĩnh vực nào?', 3, [
+    option('Học thuật và nghiên cứu', 'academic'),
+    option('Công nghệ và kỹ thuật', 'technology'),
+    option('Ngoại ngữ và văn hóa', 'language'),
+    option('Kinh doanh và khởi nghiệp', 'business'),
+    option('Nghệ thuật và sáng tạo', 'arts'),
+    option('Thể thao', 'sports'),
+    option('Tình nguyện và cộng đồng', 'volunteer'),
+    option('Truyền thông và tổ chức sự kiện', 'media_events'),
+    undecided('Tôi chưa xác định được'),
+  ]),
+  multiple('INTEREST', 'hobbies', 'Khi có thời gian rảnh, bạn thường thích làm gì?', 3, [
+    option('Tìm hiểu kiến thức mới', 'learning'),
+    option('Chơi thể thao hoặc vận động', 'exercise'),
+    option('Đọc sách hoặc học ngoại ngữ', 'reading_language'),
+    option('Sáng tạo nội dung, chụp ảnh hoặc thiết kế', 'content_creation'),
+    option('Gặp gỡ và trò chuyện với bạn bè', 'socializing'),
+    option('Tham gia các hoạt động cộng đồng', 'community_activity'),
+    option('Thực hiện các dự án cá nhân', 'personal_projects'),
+    undecided('Tôi chưa có sở thích cụ thể'),
+  ]),
+  multiple('INTEREST', 'formats', 'Bạn hứng thú với những hình thức hoạt động nào?', 3, [
+    option('Workshop và seminar', 'workshop'),
+    option('Cuộc thi và nghiên cứu', 'research_competition'),
+    option('Thực hiện dự án thực tế', 'project'),
+    option('Giao lưu và kết nối', 'networking'),
+    option('Luyện tập và biểu diễn', 'practice'),
+    option('Tổ chức sự kiện', 'event'),
+    option('Hoạt động tình nguyện', 'volunteering'),
+    choice('Tôi muốn trải nghiệm nhiều hình thức khác nhau', { skip: true, explore: true }, true),
+  ]),
+  single('INTEREST', 'openness', 'Bạn muốn khám phá những lĩnh vực mới ở mức độ nào?', [
+    choice('Chỉ muốn tập trung vào lĩnh vực mình yêu thích', 'focus'),
+    choice('Sẵn sàng thử những lĩnh vực có liên quan', 'related'),
+    choice('Muốn trải nghiệm nhiều lĩnh vực mới', 'broad'),
+    choice('Chưa biết mình thích gì và muốn được định hướng', 'explore'),
+  ]),
+  multiple('GOAL', 'goals', 'Mục tiêu của bạn khi tham gia CLB là gì?', 3, [
+    option('Phát triển kiến thức chuyên môn', 'professional_skills'),
+    option('Phát triển kỹ năng mềm', 'soft_skills'),
+    option('Mở rộng mối quan hệ', 'networking'),
+    option('Chuẩn bị cho nghề nghiệp tương lai', 'career'),
+    option('Theo đuổi sở thích cá nhân', 'hobby'),
+    option('Đóng góp cho cộng đồng', 'community'),
+    option('Giải trí và cân bằng cuộc sống', 'balance'),
+    option('Khám phá bản thân', 'self_discovery'),
+  ]),
+  multiple('GOAL', 'skills', 'Bạn muốn cải thiện những kỹ năng nào?', 3, [
+    option('Giao tiếp và thuyết trình', 'communication'),
+    option('Làm việc nhóm', 'teamwork'),
+    option('Lãnh đạo và quản lý', 'leadership'),
+    option('Ngoại ngữ', 'language'),
+    option('Kỹ năng chuyên môn', 'technical'),
+    option('Sáng tạo và thiết kế', 'creativity'),
+    option('Tổ chức sự kiện', 'event'),
+    option('Giải quyết vấn đề', 'problem_solving'),
+    undecided('Tôi chưa xác định được'),
+  ]),
+  multiple('GOAL', 'outcomes', 'Bạn mong muốn đạt được điều gì sau một thời gian tham gia CLB?', 2, [
+    option('Có thêm bạn bè và các mối quan hệ', 'friends'),
+    option('Có sản phẩm hoặc dự án thực tế', 'portfolio'),
+    option('Có kinh nghiệm phục vụ CV', 'cv'),
+    option('Có cơ hội tham gia các cuộc thi', 'competition'),
+    option('Tự tin hơn trong giao tiếp', 'confidence'),
+    option('Có những trải nghiệm đáng nhớ', 'memories'),
+    option('Tạo ra giá trị cho cộng đồng', 'impact'),
+    option('Hiểu rõ hơn về bản thân', 'self_knowledge'),
+  ]),
+  single('GOAL', 'club_role', 'Bạn mong muốn CLB đóng vai trò như thế nào trong cuộc sống đại học?', [
+    option('Một nơi để giải trí và thư giãn', 'relaxation'),
+    option('Một môi trường để học hỏi và phát triển', 'growth'),
+    option('Một bước đệm cho nghề nghiệp tương lai', 'career'),
+    option('Một cộng đồng để gắn bó lâu dài', 'belonging'),
+    option('Một nơi để khám phá bản thân', 'exploration'),
+  ]),
+  likert('social', 'Tôi thích chủ động giao tiếp và làm quen với những người mới.'),
+  likert('teamwork', 'Tôi thích làm việc trong một nhóm để cùng đạt được mục tiêu chung.'),
+  likert('challenge', 'Tôi thích thử thách bản thân bằng những nhiệm vụ mới và khó.'),
+  likert('structure', 'Tôi thích những hoạt động có kế hoạch, mục tiêu và kết quả rõ ràng.'),
+  likert('creativity', 'Tôi thích đưa ra ý tưởng mới và tự do sáng tạo trong công việc.'),
+  multiple('CONDITION', 'schedule_day', 'Bạn thường có thời gian rảnh vào những ngày nào?', null, [
+    choice('Thứ Hai', 'monday'),
+    choice('Thứ Ba', 'tuesday'),
+    choice('Thứ Tư', 'wednesday'),
+    choice('Thứ Năm', 'thursday'),
+    choice('Thứ Sáu', 'friday'),
+    choice('Thứ Bảy', 'saturday'),
+    choice('Chủ nhật', 'sunday'),
+    choice('Lịch của tôi có thể linh hoạt', 'flexible', true),
+    undecided('Tôi chưa xác định được lịch rảnh'),
+  ]),
+  multiple('CONDITION', 'schedule_period', 'Bạn có thể tham gia CLB vào những khung giờ nào?', null, [
+    choice('Buổi sáng', 'morning'),
+    choice('Buổi chiều', 'afternoon'),
+    choice('Buổi tối', 'evening'),
+    choice('Có thể linh hoạt', 'flexible', true),
+    undecided('Chưa xác định được'),
+  ]),
+  single('CONDITION', 'weekly_hours', 'Bạn có thể dành bao nhiêu thời gian cho CLB mỗi tuần?', [
+    choice('Dưới 2 giờ', { max: 2, inclusive: false }),
+    choice('Từ 2 đến dưới 4 giờ', { max: 4, inclusive: false }),
+    choice('Từ 4 đến 6 giờ', { max: 6, inclusive: true }),
+    choice('Trên 6 giờ', { max: null }),
+    choice('Có thể linh hoạt tùy theo hoạt động', { max: null }),
+  ]),
+  single('CONDITION', 'budget', 'Bạn có thể chi trả tối đa bao nhiêu cho CLB mỗi tháng?', [
+    choice('Chỉ muốn tham gia miễn phí', { max: 0, inclusive: true }),
+    choice('Tối đa 100.000 VNĐ', { max: 100000, inclusive: true }),
+    choice('Tối đa 300.000 VNĐ', { max: 300000, inclusive: true }),
+    choice('Tối đa 500.000 VNĐ', { max: 500000, inclusive: true }),
+    choice('Chi phí không phải vấn đề quan trọng', { max: null }),
+  ]),
+  single('CONDITION', 'commitment', 'Bạn sẵn sàng cam kết ở mức độ nào?', [
+    choice('Tham gia khi có thời gian, chủ yếu để trải nghiệm', 1),
+    choice('Tham gia thường xuyên các hoạt động của CLB', 2),
+    choice('Sẵn sàng nhận nhiệm vụ và chịu trách nhiệm', 3),
+    choice('Muốn trở thành thành viên nòng cốt hoặc ban điều hành', 4),
+    undecided('Chưa xác định được'),
+  ]),
+  single('EXPERIENCE', 'experience', 'Bạn đã từng tham gia CLB hoặc hoạt động tập thể chưa?', [
+    choice('Chưa từng tham gia', 1),
+    choice('Đã từng tham gia một vài hoạt động', 2),
+    choice('Đã từng là thành viên CLB', 3),
+    choice('Đã từng đảm nhận nhiệm vụ hoặc vai trò quản lý trong CLB', 4),
+  ]),
+  multiple('EXPERIENCE', 'roles', 'Bạn muốn thử sức ở những vai trò nào trong CLB?', 3, [
+    option('Chuyên môn và nghiên cứu', 'technical'),
+    option('Truyền thông và sáng tạo nội dung', 'media'),
+    option('Tổ chức sự kiện', 'event'),
+    option('Nhân sự', 'hr'),
+    option('Đối ngoại', 'external'),
+    option('Quản lý và điều hành', 'management'),
+    option('Thành viên tham gia các hoạt động thông thường', 'member'),
+    undecided('Chưa xác định, muốn được định hướng'),
+  ]),
+];
