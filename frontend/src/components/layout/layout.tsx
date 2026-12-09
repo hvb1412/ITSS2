@@ -56,7 +56,7 @@ export function MainLayout() {
       <footer className="site-footer">
         <div className="container footer-inner">
           <div><Logo /><p>Tìm câu lạc bộ phù hợp với bạn.</p></div>
-          <div className="footer-credit"><strong>Nhóm かめ – Aチーム</strong><span>Môn ITSS2 · Chương trình Việt Nhật · Đại học Bách khoa Hà Nội</span></div>
+          <div className="footer-credit"><strong>Nhóm かめ – Bチーム</strong><span>Môn ITSS2 · Chương trình Việt Nhật · Đại học Bách khoa Hà Nội</span></div>
         </div>
       </footer>
       <CompareBar />

@@ -1,7 +1,7 @@
 import { additionalDemoClubs } from './additional-demo-clubs.js';
 
 function club(profile, matchingProfile) {
-  return { ...profile, matchingProfile, sourceName: 'Bộ dữ liệu minh họa ClubMatch – Aチーム',
+  return { ...profile, matchingProfile, sourceName: 'Bộ dữ liệu minh họa ClubMatch – Bチーム',
     lastUpdatedAt: '2026-12-08', isDemo: true };
 }
 
