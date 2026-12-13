@@ -51,10 +51,11 @@ export function Stars({ value }: { value: number }) {
   </span>
 }
 
-export function Rating({ average, count, stars = false }: { average: number | null; count: number; stars?: boolean }) {
+export function Rating({ average, count, stars = false }: { average: number | null; count?: number; stars?: boolean }) {
   if (average === null) return <span className="muted">Chưa có đánh giá</span>
   return <span className="rating">
     {stars ? <Stars value={average} /> : <Star size={16} fill="currentColor" aria-hidden="true" />}
-    <strong>{average.toFixed(1).replace('.', ',')}</strong><span className="muted">({count} đánh giá)</span>
+    <strong>{average.toFixed(1).replace('.', ',')}</strong>
+    {count !== undefined && <span className="muted">({count} đánh giá)</span>}
   </span>
 }

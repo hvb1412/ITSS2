@@ -10,32 +10,39 @@ import { Button } from '@/components/ui/button'
 import { useCompare } from '@/contexts/compare'
 import type { Club } from '@/types/club'
 import { commitments, formatDate, formatDecimal, formatFee, scheduleDays, schedulePeriods } from '@/utils/labels'
+import { useStoredState } from '@/utils/storage'
 import { useRemote } from '@/utils/use-remote'
 
 function list(items: string[] | null) {
   return items?.length ? <ul className="info-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul> : 'Chưa có thông tin'
 }
 
-const rows: { label: string; cell: (club: Club) => ReactNode }[] = [
-  { label: 'Lĩnh vực', cell: (club) => <CategoryChip category={club.category} /> },
-  { label: 'Lịch sinh hoạt', cell: (club) => <>
+const rows: { id: string; label: string; cell: (club: Club) => ReactNode }[] = [
+  { id: 'category', label: 'Lĩnh vực', cell: (club) => <CategoryChip category={club.category} /> },
+  { id: 'schedule', label: 'Lịch sinh hoạt', cell: (club) => <>
     <div>{club.scheduleDays?.map((day) => scheduleDays[day]).join(', ') || 'Chưa có thông tin'}</div>
     {club.schedulePeriods?.length ? <div>{club.schedulePeriods.map((period) => schedulePeriods[period]).join(', ')}</div> : null}
     {club.scheduleDescription && <small className="muted">{club.scheduleDescription}</small>}
     {club.weeklyHours !== null && <div>{formatDecimal(club.weeklyHours)} giờ/tuần</div>}
   </> },
-  { label: 'Chi phí', cell: (club) => formatFee(club.monthlyFee) },
-  { label: 'Điều kiện tham gia', cell: (club) => list(club.requirements) },
-  { label: 'Quyền lợi thành viên', cell: (club) => list(club.benefits) },
-  { label: 'Mức độ cam kết', cell: (club) => club.commitmentLevel ? commitments[club.commitmentLevel] : 'Chưa có thông tin' },
-  { label: 'Số sao đánh giá', cell: (club) => club.averageRating === null
-    ? 'Chưa có đánh giá' : <Rating average={club.averageRating} count={club.reviewCount} stars /> },
-  { label: 'Số lượt đánh giá', cell: (club) => club.reviewCount },
-  { label: 'Nguồn thông tin', cell: (club) => <ClubSource club={club} /> },
-  { label: 'Cập nhật gần nhất', cell: (club) => formatDate(club.lastUpdatedAt) },
+  { id: 'fee', label: 'Chi phí', cell: (club) => formatFee(club.monthlyFee) },
+  { id: 'requirements', label: 'Điều kiện tham gia', cell: (club) => list(club.requirements) },
+  { id: 'benefits', label: 'Quyền lợi thành viên', cell: (club) => list(club.benefits) },
+  { id: 'commitment', label: 'Mức độ cam kết', cell: (club) => club.commitmentLevel ? commitments[club.commitmentLevel] : 'Chưa có thông tin' },
+  { id: 'rating', label: 'Số sao đánh giá', cell: (club) => club.averageRating === null
+    ? 'Chưa có đánh giá' : <Rating average={club.averageRating} stars /> },
+  { id: 'review-count', label: 'Số lượt đánh giá', cell: (club) => club.reviewCount },
+  { id: 'source', label: 'Nguồn thông tin', cell: (club) => <ClubSource club={club} /> },
+  { id: 'last-updated', label: 'Cập nhật gần nhất', cell: (club) => formatDate(club.lastUpdatedAt) },
 ]
 
-function ComparisonTable({ ids }: { ids: string }) {
+const allCriteria = rows.map(({ id }) => id)
+
+function decodeCriteria(value: unknown) {
+  return Array.isArray(value) ? allCriteria.filter((id) => value.includes(id)) : []
+}
+
+function ComparisonTable({ ids, criteria }: { ids: string; criteria: string[] }) {
   const request = useCallback((signal: AbortSignal) => compareClubs(ids, signal), [ids])
   const comparison = useRemote(request)
   if (comparison.loading) return <Loading label="Đang tải bảng so sánh…" />
@@ -52,20 +59,29 @@ function ComparisonTable({ ids }: { ids: string }) {
           <Button asChild size="sm" variant="soft"><Link to={'/clubs/' + club.id}>Xem chi tiết</Link></Button>
         </th>)}
       </tr></thead>
-      <tbody>{rows.map(({ label, cell }) => <tr key={label}>
-        <th scope="row">{label}</th>
-        {clubs.map((club) => <td key={club.id}>{cell(club)}</td>)}
-      </tr>)}</tbody>
+      <tbody>
+        {rows.filter(({ id }) => criteria.includes(id)).map(({ id, label, cell }) => <tr key={id}>
+          <th scope="row">{label}</th>
+          {clubs.map((club) => <td key={club.id}>{cell(club)}</td>)}
+        </tr>)}
+        {!criteria.length && <tr><td colSpan={clubs.length + 1} className="muted">Chọn ít nhất một tiêu chí để so sánh.</td></tr>}
+      </tbody>
     </table>
   </div>
 }
 
 export function ComparePage() {
   const { selections, remove, clear } = useCompare()
+  const [criteria, setCriteria] = useStoredState('clubmatch.compare.criteria', [], decodeCriteria)
+
+  function updateCriterion(id: string, checked: boolean) {
+    setCriteria((current) => checked ? [...current, id] : current.filter((criterion) => criterion !== id))
+  }
+
   return (
     <div className="container inner-page">
       <Breadcrumb current="So sánh CLB" />
-      <PageIntro title="So sánh câu lạc bộ" description="Đối chiếu lịch sinh hoạt, chi phí và điều kiện tham gia của các CLB bạn đã chọn.">
+      <PageIntro title="So sánh câu lạc bộ" description="Chọn các câu lạc bộ và tiêu chí bạn muốn đối chiếu.">
         <Button asChild variant="outline"><Link to="/clubs">Khám phá CLB</Link></Button>
       </PageIntro>
       {selections.length > 0 && <div className="comparison-toolbar">
@@ -78,7 +94,22 @@ export function ComparePage() {
         <Button size="sm" variant="ghost" onClick={clear}>Xóa tất cả</Button>
       </div>}
       {selections.length >= 2
-        ? <ComparisonTable ids={selections.map(({ id }) => id).join(',')} />
+        ? <>
+          <fieldset className="comparison-criteria">
+            <legend>Tiêu chí so sánh</legend>
+            <div className="comparison-criteria-options">
+              {rows.map(({ id, label }) => <label key={id} className="comparison-criteria-option">
+                <input type="checkbox" checked={criteria.includes(id)} onChange={(event) => updateCriterion(id, event.target.checked)} />
+                {label}
+              </label>)}
+            </div>
+            <div className="comparison-criteria-actions">
+              <Button size="sm" variant="outline" disabled={criteria.length === rows.length} onClick={() => setCriteria(allCriteria)}>Chọn tất cả</Button>
+              <Button size="sm" variant="ghost" disabled={!criteria.length} onClick={() => setCriteria([])}>Bỏ chọn hết</Button>
+            </div>
+          </fieldset>
+          <ComparisonTable ids={selections.map(({ id }) => id).join(',')} criteria={criteria} />
+        </>
         : <EmptyState title={selections.length ? 'Chọn thêm ít nhất một câu lạc bộ' : 'Chưa có câu lạc bộ để so sánh'}
           description="Chọn 2 hoặc 3 câu lạc bộ từ danh sách để xem thông tin cạnh nhau.">
           <Button asChild><Link to="/clubs">Chọn câu lạc bộ</Link></Button>

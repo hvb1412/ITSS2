@@ -84,6 +84,27 @@ export function ReviewDialog({ club, onCreated }: { club: Club; onCreated: () =>
   )
 }
 
+export function ReviewReportDialog({ reviewerName }: { reviewerName: string }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" aria-label={'Báo cáo đánh giá của ' + reviewerName}>
+          <Flag size={15} aria-hidden="true" /> Báo cáo đánh giá
+        </Button>
+      </DialogTrigger>
+      <DialogContent title="Báo cáo đánh giá"
+        description={'Bạn muốn đánh dấu đánh giá của ' + reviewerName + ' là không chính xác hoặc không hợp lệ?'}>
+        <div className="dialog-actions">
+          <DialogClose asChild><Button variant="outline">Hủy</Button></DialogClose>
+          <DialogClose asChild>
+            <Button onClick={() => toast.success('Đã đánh dấu đánh giá.')}>Xác nhận</Button>
+          </DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function ReportDialog({ club }: { club: Club }) {
   const [open, setOpen] = useState(false)
   const [content, setContent] = useState('')

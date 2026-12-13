@@ -189,8 +189,6 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .info-dl-stacked { margin-top: .85rem; }
 .info-dl-stacked > div { display: grid; gap: .1rem; }
 .info-dl-stacked dd { text-align: left; }
-.recruitment-links { display: flex; flex-wrap: wrap; gap: .5rem; }
-.recruitment-links:empty { display: none; }
 .external-link { color: #184bb9; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
 .external-link:hover { text-decoration: underline; }
 .source-label { display: grid; justify-items: start; gap: .35rem; font-size: .875rem; overflow-wrap: anywhere; }
@@ -209,6 +207,8 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .review-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
 .review-byline { color: var(--muted); font-size: .83rem; }
 .review-item p { margin-block: .4rem; white-space: pre-wrap; }
+.review-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.review-actions .ui-button { margin-inline-start: auto; }
 
 .dialog-overlay { position: fixed; inset: 0; z-index: 45; background: rgb(12 24 43 / 55%); }
 .dialog-content { position: fixed; z-index: 46; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(32rem, 100% - 1.5rem);
@@ -283,6 +283,14 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .compare-chips button:hover { background: #dae7fc; }
 .dock-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .38rem; }
 .comparison-toolbar { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: .65rem .8rem; margin-bottom: .95rem; }
+.comparison-criteria { min-width: 0; margin-bottom: .95rem; padding: .65rem .8rem .8rem; border: 1px solid var(--line); border-radius: 13px; }
+.comparison-criteria legend { padding-inline: .28rem; font-size: .9rem; font-weight: 700; }
+.comparison-criteria-options, .comparison-criteria-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.comparison-criteria-actions { margin-top: .65rem; }
+.comparison-criteria-option { display: flex; align-items: center; gap: .45rem; min-height: 37px; padding: .25rem .65rem;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: .86rem; cursor: pointer; }
+.comparison-criteria-option:has(:checked) { color: #1748b7; background: var(--surface-blue); border-color: #afc8f0; }
+.comparison-criteria-option input { width: 1rem; height: 1rem; flex: none; accent-color: var(--primary); cursor: pointer; }
 .comparison-scroll { overflow-x: auto; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); }
 .comparison-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; }
 .comparison-table :is(th, td) { padding: .85rem; text-align: left; vertical-align: top; border-right: 1px solid var(--line); }

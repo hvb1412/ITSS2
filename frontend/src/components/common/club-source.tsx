@@ -2,9 +2,9 @@ import { ExternalLink } from 'lucide-react'
 import type { Club } from '@/types/club'
 import { httpUrl } from '@/utils/labels'
 
-export function ExternalLinkText({ url, label }: { url: string | null; label: string }) {
+export function ExternalLinkText({ url, label, fallback }: { url: string | null; label: string; fallback?: string }) {
   const href = httpUrl(url)
-  if (!href) return null
+  if (!href) return fallback ? <span className="muted">{fallback}</span> : null
   return <a className="external-link" href={href} target="_blank" rel="noreferrer">{label}<ExternalLink size={15} /></a>
 }
 

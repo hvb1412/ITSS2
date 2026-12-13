@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import type { Club } from '@/types/club'
 import { commitments, commitmentNotes, departments, formatDate, formatDecimal, formatFee, httpUrl, reviewerRoles, scheduleDays, schedulePeriods } from '@/utils/labels'
 import { useRemote } from '@/utils/use-remote'
-import { ReportDialog, ReviewDialog } from './club-forms'
+import { ReportDialog, ReviewDialog, ReviewReportDialog } from './club-forms'
 
 function InfoList({ items }: { items: string[] | null }) {
   if (!items?.length) return <p className="muted">Chưa có thông tin.</p>
@@ -93,7 +93,10 @@ function ClubProfile({ club }: { club: Club }) {
                     <Stars value={review.rating} />
                   </div>
                   <p>{review.comment}</p>
-                  {review.isDemo && <span className="chip theme-orange">Đánh giá minh họa</span>}
+                  <div className="review-actions">
+                    {review.isDemo && <span className="chip theme-orange">Đánh giá minh họa</span>}
+                    <ReviewReportDialog reviewerName={review.reviewerName} />
+                  </div>
                 </li>
               ))}</ul>
             </> : <p className="muted">CLB này chưa có đánh giá.</p>)}
@@ -121,11 +124,15 @@ function ClubProfile({ club }: { club: Club }) {
             <dl className="info-dl info-dl-stacked">
               <div><dt>Thời gian tuyển</dt><dd>{club.recruitmentPeriod || 'Chưa có thông tin'}</dd></div>
               <div><dt>Tiêu chí tuyển</dt><dd>{club.recruitmentCriteria || 'Chưa có thông tin'}</dd></div>
+              <div>
+                <dt>Link tuyển thành viên</dt>
+                <dd><ExternalLinkText url={club.applicationUrl} label="Xem thông tin tuyển thành viên" fallback="Chưa có" /></dd>
+              </div>
+              <div>
+                <dt>Fanpage CLB</dt>
+                <dd><ExternalLinkText url={club.fanpageUrl} label="Mở fanpage" fallback="Chưa có" /></dd>
+              </div>
             </dl>
-            <div className="recruitment-links">
-              <ExternalLinkText url={club.fanpageUrl} label="Fanpage CLB" />
-              <ExternalLinkText url={club.applicationUrl} label="Form đăng ký chính thức" />
-            </div>
           </InfoPanel>
           <InfoPanel title="Nguồn thông tin" icon={<Link2 size={21} />}>
             <ClubSource club={club} />
