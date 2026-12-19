@@ -59,11 +59,10 @@
   padding: .55rem 0; color: var(--primary); font-size: .87rem; font-weight: 700; list-style: none; }
 .orientation-breakdown summary::-webkit-details-marker { display: none; }
 .orientation-breakdown[open] summary svg { transform: rotate(180deg); }
-.orientation-breakdown-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .38rem .75rem; }
+.orientation-breakdown-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .38rem .75rem; margin-top: .85rem; }
 .orientation-breakdown-scores div { display: flex; justify-content: space-between; gap: .42rem; align-items: baseline;
   background: var(--surface); border-radius: 8px; padding: .45rem .55rem; font-size: .83rem; }
 .orientation-breakdown-scores dd { font-weight: 700; text-align: right; }
-.orientation-breakdown-scores .orientation-total-score { grid-column: 1 / -1; background: var(--surface-blue); font-weight: 700; }
 .orientation-next-actions { display: flex; flex-wrap: wrap; gap: .55rem; justify-content: center; margin-top: 1rem; }
 
 @media (max-width: 800px) {

@@ -94,6 +94,8 @@ export function ProfileOverview({ profile }: { profile: OrientationProfile }) {
           <ProfileTags label="Mục tiêu phát triển" items={profile.goals} />
           <ProfileTags label="Kỹ năng muốn cải thiện" items={profile.skills} />
           <ProfileTags label="Hoạt động yêu thích" items={profile.preferredActivities} />
+          {profile.preferredEnvironment !== undefined && <ProfileTags label="Môi trường mong muốn"
+            items={profile.preferredEnvironment ? [profile.preferredEnvironment] : []} />}
           <ProfileTags label="Vai trò muốn thử sức" items={profile.preferredRoles} />
         </dl>
       </section>

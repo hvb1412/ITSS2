@@ -42,7 +42,8 @@ export async function listQuestions() {
 export async function matchClubs(body) {
   const answers = validateAnswers(body, await getQuestions());
   const { rows } = await pool.query(`
-    SELECT id, name, category, summary, cover_image, is_demo, schedule_days, schedule_periods,
+    SELECT id, name, category, summary, cover_image, is_demo, tags, activities, activity_format,
+      benefits, skills_learned, culture, beginner_requirements, schedule_days, schedule_periods, schedule_description,
       weekly_hours, monthly_fee, commitment_level, departments, matching_profile
     FROM clubs ORDER BY id
   `);

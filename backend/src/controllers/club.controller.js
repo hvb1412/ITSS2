@@ -4,12 +4,12 @@ import { HttpError, idParam, ok } from '../utils/http.js';
 const filters = {
   category: ['technology', 'language', 'skills', 'arts', 'sports', 'volunteer'],
   scheduleDay: ['weekday', 'weekend', 'flexible'],
-  feeRange: ['free', 'under_100k', '100k_to_300k', 'over_300k'],
+  feeRange: ['free', 'under_100k', '100k_to_300k', 'over_300k', 'unknown'],
   commitment: ['low', 'medium', 'high'],
 };
 
 export async function list(request, response) {
-  const { search = '' } = request.query;
+  const { search = '', maxMonthlyFee } = request.query;
   if (typeof search !== 'string' || search.length > 150 || search.includes('\0')) {
     throw new HttpError(400, 'Từ khóa tìm kiếm không hợp lệ.');
   }
@@ -17,7 +17,15 @@ export async function list(request, response) {
     const value = request.query[key];
     if (value != null && !allowed.includes(value)) throw new HttpError(400, 'Giá trị bộ lọc không hợp lệ.');
   }
-  ok(response, await listClubs({ ...request.query, search: search.trim() }));
+  if (maxMonthlyFee !== undefined && (typeof maxMonthlyFee !== 'string' ||
+      !/^\d{1,10}$/.test(maxMonthlyFee) || Number(maxMonthlyFee) > 2147483647)) {
+    throw new HttpError(400, 'Hội phí tối đa phải là số nguyên không âm và không vượt 2.147.483.647 đồng.');
+  }
+  ok(response, await listClubs({
+    ...request.query,
+    search: search.trim(),
+    maxMonthlyFee: maxMonthlyFee === undefined ? null : Number(maxMonthlyFee),
+  }));
 }
 
 export async function detail(request, response) {

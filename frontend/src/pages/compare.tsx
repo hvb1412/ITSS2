@@ -9,24 +9,37 @@ import { EmptyState, ErrorState, Loading } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { useCompare } from '@/contexts/compare'
 import type { Club } from '@/types/club'
-import { commitments, formatDate, formatDecimal, formatFee, scheduleDays, schedulePeriods } from '@/utils/labels'
+import { commitments, formatDate, formatDecimal, formatFee, notUpdated, scheduleDays, schedulePeriods } from '@/utils/labels'
 import { useStoredState } from '@/utils/storage'
 import { useRemote } from '@/utils/use-remote'
 
 function list(items: string[] | null) {
-  return items?.length ? <ul className="info-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul> : 'Chưa có thông tin'
+  return items?.length ? <ul className="info-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul> : notUpdated
 }
 
-const rows: { id: string; label: string; cell: (club: Club) => ReactNode }[] = [
+const sorted = (items: string[] | null) => [...(items ?? [])].sort()
+
+const rows: { id: string; label: string; cell: (club: Club) => ReactNode; value?: (club: Club) => unknown }[] = [
   { id: 'category', label: 'Lĩnh vực', cell: (club) => <CategoryChip category={club.category} /> },
-  { id: 'schedule', label: 'Lịch sinh hoạt', cell: (club) => <>
-    <div>{club.scheduleDays?.map((day) => scheduleDays[day]).join(', ') || 'Chưa có thông tin'}</div>
-    {club.schedulePeriods?.length ? <div>{club.schedulePeriods.map((period) => schedulePeriods[period]).join(', ')}</div> : null}
-    {club.scheduleDescription && <small className="muted">{club.scheduleDescription}</small>}
-    {club.weeklyHours !== null && <div>{formatDecimal(club.weeklyHours)} giờ/tuần</div>}
-  </> },
-  { id: 'fee', label: 'Chi phí', cell: (club) => formatFee(club.monthlyFee) },
-  { id: 'requirements', label: 'Điều kiện tham gia', cell: (club) => list(club.requirements) },
+  { id: 'activities', label: 'Hoạt động thường xuyên', cell: (club) => list(club.activities), value: (club) => sorted(club.activities) },
+  { id: 'activity-format', label: 'Hình thức sinh hoạt', cell: (club) => club.activityFormat || notUpdated, value: (club) => club.activityFormat },
+  { id: 'schedule', label: 'Lịch sinh hoạt',
+    value: (club) => [sorted(club.scheduleDays), sorted(club.schedulePeriods), club.scheduleDescription, club.weeklyHours],
+    cell: (club) => <>
+      <div>{club.scheduleDays?.map((day) => scheduleDays[day]).join(', ') || notUpdated}</div>
+      {club.schedulePeriods?.length ? <div>{club.schedulePeriods.map((period) => schedulePeriods[period]).join(', ')}</div> : null}
+      {club.scheduleDescription && <small className="muted">{club.scheduleDescription}</small>}
+      {club.weeklyHours !== null && <div>{formatDecimal(club.weeklyHours)} giờ/tuần</div>}
+    </>,
+  },
+  { id: 'fee', label: 'Hội phí hằng tháng', cell: (club) => formatFee(club.monthlyFee), value: (club) => club.monthlyFee },
+  { id: 'joining-fee', label: 'Phí gia nhập', cell: (club) => formatFee(club.joiningFee, false), value: (club) => club.joiningFee },
+  { id: 'extra-costs', label: 'Chi phí phát sinh', cell: (club) => club.extraCosts || notUpdated, value: (club) => club.extraCosts },
+  { id: 'requirements', label: 'Điều kiện tham gia', cell: (club) => list(club.requirements), value: (club) => sorted(club.requirements) },
+  { id: 'beginner', label: 'Đối với người mới', cell: (club) => club.beginnerRequirements || notUpdated, value: (club) => club.beginnerRequirements },
+  { id: 'recruitment', label: 'Tiêu chí tuyển', cell: (club) => club.recruitmentCriteria || notUpdated, value: (club) => club.recruitmentCriteria },
+  { id: 'culture', label: 'Văn hóa và môi trường', cell: (club) => club.culture || notUpdated, value: (club) => club.culture },
+  { id: 'skills', label: 'Kỹ năng có thể học', cell: (club) => list(club.skillsLearned), value: (club) => sorted(club.skillsLearned) },
   { id: 'benefits', label: 'Quyền lợi thành viên', cell: (club) => list(club.benefits) },
   { id: 'commitment', label: 'Mức độ cam kết', cell: (club) => club.commitmentLevel ? commitments[club.commitmentLevel] : 'Chưa có thông tin' },
   { id: 'rating', label: 'Số sao đánh giá', cell: (club) => club.averageRating === null
@@ -37,9 +50,10 @@ const rows: { id: string; label: string; cell: (club: Club) => ReactNode }[] = [
 ]
 
 const allCriteria = rows.map(({ id }) => id)
+const defaultCriteria = ['activities', 'activity-format', 'schedule', 'fee', 'joining-fee', 'extra-costs', 'requirements', 'beginner', 'culture']
 
 function decodeCriteria(value: unknown) {
-  return Array.isArray(value) ? allCriteria.filter((id) => value.includes(id)) : []
+  return Array.isArray(value) ? allCriteria.filter((id) => value.includes(id)) : defaultCriteria
 }
 
 function ComparisonTable({ ids, criteria }: { ids: string; criteria: string[] }) {
@@ -60,10 +74,13 @@ function ComparisonTable({ ids, criteria }: { ids: string; criteria: string[] })
         </th>)}
       </tr></thead>
       <tbody>
-        {rows.filter(({ id }) => criteria.includes(id)).map(({ id, label, cell }) => <tr key={id}>
-          <th scope="row">{label}</th>
-          {clubs.map((club) => <td key={club.id}>{cell(club)}</td>)}
-        </tr>)}
+        {rows.filter(({ id }) => criteria.includes(id)).map(({ id, label, cell, value }) => {
+          const differs = value && new Set(clubs.map((club) => JSON.stringify(value(club)))).size > 1
+          return <tr key={id} className={differs ? 'comparison-difference' : undefined}>
+            <th scope="row">{label}{differs && <small>Khác nhau</small>}</th>
+            {clubs.map((club) => <td key={club.id}>{cell(club)}</td>)}
+          </tr>
+        })}
         {!criteria.length && <tr><td colSpan={clubs.length + 1} className="muted">Chọn ít nhất một tiêu chí để so sánh.</td></tr>}
       </tbody>
     </table>
@@ -72,7 +89,7 @@ function ComparisonTable({ ids, criteria }: { ids: string; criteria: string[] })
 
 export function ComparePage() {
   const { selections, remove, clear } = useCompare()
-  const [criteria, setCriteria] = useStoredState('clubmatch.compare.criteria', [], decodeCriteria)
+  const [criteria, setCriteria] = useStoredState('clubmatch.compare.criteria', defaultCriteria, decodeCriteria)
 
   function updateCriterion(id: string, checked: boolean) {
     setCriteria((current) => checked ? [...current, id] : current.filter((criterion) => criterion !== id))

@@ -23,6 +23,12 @@ export interface ClubCardData {
 export interface Club extends ClubCardData {
   description: string
   activities: string[] | null
+  activityFormat: string | null
+  joiningFee: number | null
+  extraCosts: string | null
+  skillsLearned: string[] | null
+  culture: string | null
+  beginnerRequirements: string | null
   departments: Department[] | null
   schedulePeriods: SchedulePeriod[] | null
   scheduleDescription: string | null

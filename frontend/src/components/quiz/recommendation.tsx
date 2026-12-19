@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import type { ClubRecommendation, QuizGroupMetadata } from '@/types/quiz'
 
 const statuses = {
-  COMPATIBLE: { label: 'Chưa thấy xung đột', color: 'mint' },
+  COMPATIBLE: { label: 'Điều kiện phù hợp', color: 'mint' },
   NEEDS_CONSIDERATION: { label: 'Cần cân nhắc điều kiện', color: 'orange' },
   UNKNOWN: { label: 'Điều kiện chưa rõ', color: 'neutral' },
 }
@@ -25,6 +25,9 @@ export function RecommendedClub({ club, groups }: { club: ClubRecommendation; gr
   const { label, color } = statuses[club.participationStatus]
   const score = club.matchScore
   const path = '/clubs/' + club.clubId
+  const priorityGaps = club.warnings.length ? club.warnings : club.considerations.slice(0, 2)
+  const otherGaps = club.warnings.length ? club.considerations : club.considerations.slice(2)
+  const otherReasons = club.matchReasons.slice(3)
 
   return (
     <article className="match-card orientation-recommendation">
@@ -45,25 +48,24 @@ export function RecommendedClub({ club, groups }: { club: ClubRecommendation; gr
           </>}
         </div>
       </div>
+      <dl className="orientation-breakdown-scores" aria-label="Điểm phù hợp theo tiêu chí">
+        {groups.map(({ key, label, weight }) => <div key={key}>
+          <dt>{label} <span className="muted">({weight}%)</span></dt>
+          <dd>{club.scores[key] === null ? 'Thiếu dữ liệu' : displayScore.format(club.scores[key]) + '%'}</dd>
+        </div>)}
+      </dl>
       <div className="match-details">
         <Reasons title="Lý do phù hợp nổi bật" type="match" items={club.matchReasons.slice(0, 3)} />
-        <Reasons title="Điểm cần cân nhắc" type="gap" items={club.warnings} />
+        <Reasons title="Điểm cần cân nhắc" type="gap" items={priorityGaps} />
       </div>
-      <details className="orientation-breakdown">
+      {(otherReasons.length > 0 || otherGaps.length > 0 || club.missingInformation.length > 0) && <details className="orientation-breakdown">
         <summary>Xem phân tích chi tiết <ChevronDown size={17} aria-hidden="true" /></summary>
-        <dl className="orientation-breakdown-scores">
-          <div className="orientation-total-score"><dt>Tổng điểm phù hợp</dt><dd>{score === null ? 'Chưa đủ thông tin để đánh giá' : score + '%'}</dd></div>
-          {groups.map(({ key, label, weight }) => <div key={key}>
-            <dt>{label} <span className="muted">({weight}%)</span></dt>
-            <dd>{club.scores[key] === null ? 'Chưa đủ thông tin để đánh giá' : displayScore.format(club.scores[key]) + '%'}</dd>
-          </div>)}
-        </dl>
         <div className="match-details">
-          <Reasons title="Những điểm phù hợp" type="match" items={club.matchReasons} />
-          <Reasons title="Khác biệt cần cân nhắc" type="gap" items={[...club.warnings, ...club.considerations]} />
+          <Reasons title="Lý do phù hợp khác" type="match" items={otherReasons} />
+          <Reasons title="Khác biệt cần cân nhắc" type="gap" items={otherGaps} />
           <Reasons title="Chưa đủ thông tin để đánh giá" type="unknown" items={club.missingInformation} />
         </div>
-      </details>
+      </details>}
       <div className="match-actions">
         <Button asChild variant="soft"><Link to={path}>Xem chi tiết CLB</Link></Button>
         <CompareToggle id={club.clubId} name={club.clubName} />

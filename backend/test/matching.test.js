@@ -4,6 +4,7 @@ import { calculateClubScore, rankRecommendations } from '../src/services/matchin
 import { generateUserProfile } from '../src/services/quiz-profile.js';
 import { demoQuestions } from '../src/database/demo-questions.js';
 import { demoClubs } from '../src/database/demo-clubs.js';
+import { demoClubDetails } from '../src/database/demo-club-details.js';
 import { orientationClubs } from '../src/database/orientation-clubs.js';
 
 const select = (criterion, ...indices) => {
@@ -18,6 +19,7 @@ const seededClubs = demoClubs.map((club, index) => ({
   matching_profile: { orientation: orientationClubs[club.shortName] },
   schedule_days: club.scheduleDays, schedule_periods: club.schedulePeriods, weekly_hours: club.weeklyHours,
   monthly_fee: club.monthlyFee, commitment_level: club.commitmentLevel, departments: club.departments,
+  schedule_description: club.scheduleDescription, culture: demoClubDetails[club.shortName]?.culture,
 }));
 
 test('Technology, arts, sports, networking and community produce relevant recommendations', () => {
@@ -64,7 +66,7 @@ test('Likert distance uses the full 1–5 scale and skips missing traits', () =>
 
 test('Undecided answers, missing fees and missing schedules have no fabricated score or warning', () => {
   const unknown = calculateClubScore({}, [
-    select('fields', 8), select('hobbies', 7), select('formats', 7), select('skills', 8),
+    select('fields', 8), select('hobbies', 7), select('formats', 8), select('skills', 8),
     select('schedule_day', 5), select('budget', 0), select('experience', 0), select('roles', 7),
   ]);
   assert.equal(unknown.matchScore, null);
@@ -115,12 +117,24 @@ test('A high preference score retains concrete schedule and low-budget warnings'
 
 test('Fees, time and commitment respect the inclusive or exclusive limits', () => {
   const club = { monthly_fee: 100000, weekly_hours: '2.0', commitment_level: 'high' };
-  const result = calculateClubScore(club, [select('budget', 1), select('weekly_hours', 0), select('commitment', 1)]);
+  const result = calculateClubScore(club, [select('budget', 2), select('weekly_hours', 0), select('commitment', 1)]);
   assert.equal(result.scores.condition, 100 / 3);
   assert.equal(result.warnings.length, 2);
-  const flexible = calculateClubScore(club, [select('budget', 4), select('weekly_hours', 4), select('commitment', 3)]);
+  const flexible = calculateClubScore(club, [select('budget', 6), select('weekly_hours', 4), select('commitment', 3)]);
   assert.equal(flexible.scores.condition, 100);
   assert.deepEqual(flexible.warnings, []);
+});
+
+test('Matching explains the selected environment, real schedule and both sides of a budget mismatch', () => {
+  const answers = [select('club_role', 6), select('schedule_day', 0), select('budget', 2)];
+  const codeLab = calculateClubScore(seededClubs[0], answers);
+  const roboLab = calculateClubScore(seededClubs[1], answers);
+  assert.equal(codeLab.scores.goal, 100);
+  assert.ok(codeLab.matchReasons.some((text) => text.includes(demoClubDetails.CodeLab.culture)));
+  assert.equal(roboLab.scores.goal, 0);
+  assert.ok(roboLab.considerations.some((text) => text.includes(demoClubDetails.RoboLab.culture)));
+  assert.ok(roboLab.warnings.some((text) => text.includes('thứ Hai') && text.includes('Chủ nhật')));
+  assert.ok(roboLab.warnings.some((text) => text.includes('100.000 đ/tháng') && text.includes('150.000 đ/tháng')));
 });
 
 test('Beginner experience scores only when supported or explicitly required', () => {
@@ -136,8 +150,8 @@ test('Beginner experience scores only when supported or explicitly required', ()
 
 test('The profile uses response labels, optional tendencies and raw quiz ratings', () => {
   const result = generateUserProfile([
-    select('fields', 8), select('formats', 7), select('openness', 3), select('roles', 7),
-    select('social', 0), select('teamwork', 4), select('schedule_day', 5, 6), select('budget', 1),
+    select('fields', 8), select('formats', 8), select('openness', 3), select('roles', 7),
+    select('social', 0), select('teamwork', 4), select('schedule_day', 5, 6), select('budget', 2),
   ]);
   assert.equal(result.title, 'Người đang khám phá bản thân');
   assert.deepEqual(result.interests, []);

@@ -7,11 +7,11 @@ Sinh viên thường phải tìm lịch, chi phí và điều kiện tham gia CL
 ## Chức năng
 
 - **Định hướng.** Bài test gồm câu chọn một, chọn nhiều và thang Likert. Tiến độ được lưu theo phiên bản bộ câu hỏi.
-- **Kết quả.** Xem hồ sơ định hướng, radar 5 xu hướng, điều kiện cá nhân, điểm theo nhóm và cảnh báo cho từng CLB.
-- **Hồ sơ.** Xem hoạt động, ban ngành, lịch, chi phí, điều kiện, quyền lợi, tuyển thành viên và media khi có.
-- **Khám phá.** Tìm theo tên, tên viết tắt hoặc mô tả. Lọc theo lĩnh vực, lịch, chi phí và cam kết.
-- **So sánh.** Chọn 2–3 CLB trên danh sách, hồ sơ hoặc kết quả. Bảng có điểm đánh giá, nguồn và ngày cập nhật.
-- **Đánh giá.** Đọc và gửi đánh giá có tên và vai trò tự khai, 1–5 sao và nhận xét.
+- **Kết quả.** Xem hồ sơ định hướng, radar 5 xu hướng và điểm từng nhóm. Giải thích dựa trên hoạt động, kỹ năng, môi trường, lịch và chi phí trong hồ sơ CLB.
+- **Hồ sơ.** Xem hình thức, hoạt động thường xuyên, kỹ năng, văn hóa, lịch, hội phí, phí gia nhập, chi phí phát sinh và điều kiện cho người mới. Hình ảnh và video hiển thị khi có dữ liệu.
+- **Khám phá.** Tìm theo tên, tên viết tắt hoặc mô tả. Lọc theo lĩnh vực, lịch, mức cam kết, khoảng phí hoặc hội phí tối đa. Có bộ lọc riêng cho CLB miễn hội phí và CLB chưa cập nhật hội phí.
+- **So sánh.** Chọn 2–3 CLB trên danh sách, hồ sơ hoặc kết quả. Bảng làm nổi bật những dòng có thông tin khác nhau và hiển thị điểm đánh giá, nguồn, ngày cập nhật.
+- **Đánh giá.** Đọc và gửi đánh giá 1–5 sao với tên và vai trò tự khai. Biểu mẫu gợi ý nhận xét về hoạt động, chi phí, cam kết, văn hóa và trải nghiệm của người mới.
 - **Nguồn và báo sai.** Xem nguồn, ngày cập nhật và gửi nội dung cần đính chính từ hồ sơ.
 
 ## Mã nguồn và PostgreSQL
@@ -59,14 +59,14 @@ Cần Node.js 22 LTS từ 22.12 trở lên hoặc một bản LTS mới hơn, np
 
    Frontend ở <http://localhost:5173>. Health check của Backend ở <http://localhost:3000/api/health>.
 
-`npm run setup` cài hai ứng dụng rồi chạy schema, migration và seed. Để nâng cấp cơ sở dữ liệu đang có, chạy `npm run db:init --prefix backend` rồi `npm run db:seed --prefix backend`. Hai lệnh giữ phiên bản câu hỏi cũ, đánh giá và báo cáo đã lưu. `npm run dev` khởi động ứng dụng.
+`npm run setup` cài hai ứng dụng rồi chạy schema, migration và seed. Để nâng cấp cơ sở dữ liệu đang có, chạy `npm run db:init --prefix backend` rồi `npm run db:seed --prefix backend`. Hai lệnh bổ sung hồ sơ và bộ câu hỏi phiên bản 3, đồng thời giữ các CLB, phiên bản câu hỏi cũ, đánh giá và báo cáo đã lưu. Tiến độ bài test được lưu theo phiên bản, nên người dùng bắt đầu bài test phiên bản 3 từ câu đầu. `npm run dev` khởi động ứng dụng.
 
 ```bash
 npm run build
 npm test
 ```
 
-Kiểm thử REST API với PostgreSQL được mô tả trong [tài liệu kiểm thử](docs/test-cases.md).
+Để kiểm thử REST API, cấu hình `TEST_DATABASE_URL` trỏ đến một cơ sở dữ liệu PostgreSQL trống dành riêng cho kiểm thử rồi chạy `npm run test:integration --prefix backend`.
 
 ## Triển khai cho buổi demo
 
@@ -79,7 +79,7 @@ Chuỗi kết nối PostgreSQL chỉ nằm ở Backend. Seed là bước thiết
 
 ## Dữ liệu và phạm vi
 
-- Seed gồm 25 CLB, 20 câu hỏi, 125 lựa chọn và 4 đánh giá minh họa. Cả 25 CLB có dữ liệu phục vụ tìm lọc và bài test định hướng. Thông tin chưa có được hiển thị theo trạng thái tương ứng.
+- Seed gồm 28 CLB, 20 câu hỏi, 133 lựa chọn và 4 đánh giá minh họa. Hồ sơ minh họa có nhãn riêng. Các mục hồ sơ còn thiếu hiển thị “Chưa cập nhật”.
 - Tên và vai trò người đánh giá do người dùng tự khai và được hiển thị công khai. Báo sai lưu nội dung để nhóm xem trong PostgreSQL.
 - Tiến độ, kết quả và lựa chọn so sánh lưu trong trình duyệt đang dùng. Hồ sơ định hướng và radar phản ánh các câu trả lời tự đánh giá.
 - Task No.1–15, No.17–18 được hiện thực trong mã nguồn. No.16 được ghi nhận trong [kết quả kiểm thử](docs/test-cases.md). No.20 có cấu hình triển khai, dữ liệu và kịch bản demo. No.19 thuộc giai đoạn sau khi cả hai nhóm hoàn thành.

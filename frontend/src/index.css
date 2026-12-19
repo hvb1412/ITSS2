@@ -157,6 +157,8 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .filters-heading { min-height: 39px; display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-top: .75rem; }
 .filters-heading h2 { display: flex; align-items: center; gap: .45rem; font-size: 1rem; letter-spacing: 0; }
 .filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin-top: .35rem; }
+.budget-filter { display: flex; align-items: end; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
+.budget-filter .field { min-width: min(13rem, 100%); }
 .field { display: grid; gap: .28rem; min-width: 0; font-size: .875rem; font-weight: 600; }
 .field input, .field textarea, .field select { width: 100%; min-height: 42px; border: 1px solid #d7e2f1; background: #fff; border-radius: 9px;
   padding: .55rem .7rem; color: var(--ink); font-weight: 400; font-size: .9rem; }
@@ -300,6 +302,9 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .comparison-table thead th:first-child svg { display: inline; color: var(--primary); }
 .comparison-table tbody th { background: #f8fafd; }
 .comparison-table tbody tr { border-top: 1px solid var(--line); }
+.comparison-table tbody .comparison-difference > th { background: #fff1d9; }
+.comparison-difference td { background: #fffbf3; }
+.comparison-difference th small { display: block; margin-top: .2rem; color: #795018; font-weight: 600; }
 .comparison-table .club-cover { max-width: 20rem; border-radius: 10px; }
 .comparison-title { font-size: 1.1rem; margin: .4rem 0; }
 

@@ -1,4 +1,5 @@
 import { additionalDemoClubs } from './additional-demo-clubs.js';
+import { demoClubDetails } from './demo-club-details.js';
 
 const style = (social, teamwork, challenge, structure, creativity) => ({
   social, teamwork, challenge, structure, creativity,
@@ -7,7 +8,7 @@ const style = (social, teamwork, challenge, structure, creativity) => ({
 const session = (day, period) => ({ day, period });
 
 // Hồ sơ định hướng minh họa. Các CLB bổ sung lưu hồ sơ cùng dữ liệu hiển thị.
-export const orientationClubs = {
+const profiles = {
   CodeLab: {
     fields: ['academic', 'technology'], hobbies: ['learning', 'personal_projects'],
     formats: ['workshop', 'project', 'research_competition'],
@@ -91,3 +92,12 @@ export const orientationClubs = {
   },
   ...Object.fromEntries(additionalDemoClubs.map(({ shortName, orientation }) => [shortName, orientation])),
 };
+
+export const orientationClubs = Object.fromEntries(Object.entries(profiles).map(([shortName, profile]) => {
+  const environments = demoClubDetails[shortName]?.environments ?? [];
+  return [shortName, {
+    ...profile,
+    formats: [...new Set([...profile.formats, ...(environments.includes('small_team') ? ['small_group'] : [])])],
+    clubRoles: [...profile.clubRoles, ...environments],
+  }];
+}));

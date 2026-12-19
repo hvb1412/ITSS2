@@ -22,7 +22,8 @@ export const commitmentNotes = {
 }
 
 export const feeRanges = {
-  free: 'Miễn phí', under_100k: 'Dưới 100.000 đ', '100k_to_300k': '100.000 – 300.000 đ', over_300k: 'Trên 300.000 đ',
+  free: 'Miễn hội phí', under_100k: 'Dưới 100.000 đ', '100k_to_300k': '100.000 – 300.000 đ', over_300k: 'Trên 300.000 đ',
+  unknown: 'Chưa cập nhật hội phí',
 }
 export const departments = {
   technical: 'Ban chuyên môn', media: 'Ban truyền thông', event: 'Ban sự kiện', hr: 'Ban nhân sự', external: 'Ban đối ngoại',
@@ -32,9 +33,12 @@ export const reviewerRoles = { current_member: 'Thành viên hiện tại', form
 const numberFormat = new Intl.NumberFormat('vi-VN')
 const dayFormat = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium' })
 
-export function formatFee(fee: number | null) {
-  if (fee === null) return 'Chưa có thông tin'
-  return fee === 0 ? 'Miễn phí' : numberFormat.format(fee) + ' đ/tháng'
+export const notUpdated = 'Chưa cập nhật'
+
+export function formatFee(fee: number | null, monthly = true) {
+  if (fee == null) return notUpdated
+  if (fee === 0) return monthly ? 'Miễn hội phí' : 'Miễn phí'
+  return numberFormat.format(fee) + (monthly ? ' đ/tháng' : ' đ')
 }
 
 export function formatDate(date: string | null) {

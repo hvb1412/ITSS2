@@ -8,11 +8,11 @@ const preferences = {
   goals: ['goals', 'Mục tiêu', 'CLB hỗ trợ mục tiêu bạn chọn: '],
   skills: ['skills', 'Kỹ năng', 'Bạn có thể rèn luyện những kỹ năng đã chọn: '],
   outcomes: ['outcomes', 'Kết quả mong muốn', 'CLB có cơ hội giúp bạn đạt được: '],
-  club_role: ['clubRoles', 'Vai trò của CLB', 'Môi trường CLB phù hợp với mong muốn của bạn: '],
+  club_role: ['clubRoles', 'Môi trường mong muốn', 'CLB phù hợp với môi trường bạn ưu tiên: '],
   roles: ['roles', 'Vai trò tham gia', 'Bạn có thể thử sức với vai trò: '],
 };
 
-function evaluatePreference(available, options, label, prefix) {
+function evaluatePreference(available, options, label, prefix, evidence) {
   if (!Array.isArray(available)) {
     return { score: null, missing: label + ': Chưa đủ thông tin để đánh giá.' };
   }
@@ -29,9 +29,22 @@ function evaluatePreference(available, options, label, prefix) {
 
   return {
     score: matches.length / distinct.size * 100,
-    reason: matches.length ? prefix + matches.join(', ') + '.' : undefined,
-    consideration: gaps.length ? label + ' ít tương đồng hơn: ' + gaps.join(', ') + '.' : undefined,
+    reason: matches.length ? prefix + matches.join(', ') + '.' + evidence : undefined,
+    consideration: gaps.length ? 'Hồ sơ CLB chưa thể hiện ' + label.toLowerCase() + ' bạn chọn: ' +
+      gaps.join(', ') + '.' + (matches.length ? '' : evidence) : undefined,
   };
+}
+
+function preferenceEvidence(club, criterion) {
+  if (criterion === 'fields' && club.tags?.length) return ' Chủ đề của CLB: ' + club.tags.join(', ') + '.';
+  if (criterion === 'formats' && club.activity_format) return ' ' + club.activity_format;
+  if (['formats', 'hobbies'].includes(criterion) && club.activities?.length) {
+    return ' Hoạt động thường xuyên: ' + club.activities.join(', ') + '.';
+  }
+  if (criterion === 'goals' && club.benefits?.length) return ' Quyền lợi thành viên: ' + club.benefits.join(', ') + '.';
+  if (criterion === 'skills' && club.skills_learned?.length) return ' Kỹ năng trong hồ sơ: ' + club.skills_learned.join(', ') + '.';
+  if (criterion === 'club_role' && club.culture) return ' ' + club.culture;
+  return '';
 }
 
 function evaluateTrait(profile, criterion, value) {
@@ -41,9 +54,10 @@ function evaluateTrait(profile, criterion, value) {
     return { score: null, missing: label + ': Chưa đủ thông tin để đánh giá.' };
   }
   const score = (1 - Math.abs(value - clubValue) / 4) * 100;
+  const detail = label + ': bạn chọn ' + value + '/5, mức ghi nhận của CLB là ' + clubValue + '/5.';
   return score >= 75
-    ? { score, reason: 'Xu hướng ' + label.toLowerCase() + ' của bạn gần với cách CLB hoạt động.' }
-    : { score, consideration: 'Xu hướng ' + label.toLowerCase() + ' của bạn khác với môi trường hoạt động của CLB.' };
+    ? { score, reason: detail + ' Hai mức khá gần nhau.' }
+    : { score, consideration: detail + ' Hai mức chênh lệch rõ.' };
 }
 
 function evaluate(club, profile, answer, schedule) {
@@ -52,7 +66,7 @@ function evaluate(club, profile, answer, schedule) {
   if (!selected.length) return null;
   if (type === 'LIKERT_SCALE') return evaluateTrait(profile, criterion, selected[0].value);
   if (criterion === 'schedule_day' || criterion === 'schedule_period') return schedule.get(criterion);
-  if (criterion === 'experience') return evaluateExperience(profile, selected[0].value);
+  if (criterion === 'experience') return evaluateExperience(club, profile, selected[0].value);
   if (answer.group === 'CONDITION') return evaluateCondition(club, criterion, selected[0].value);
 
   const definition = preferences[criterion];
@@ -66,7 +80,7 @@ function evaluate(club, profile, answer, schedule) {
     available = [...club.departments, ...(profile.extraRoles ?? [])];
     if (club.matching_profile?.orientation) available.push('member');
   }
-  return evaluatePreference(available, selected, label, prefix);
+  return evaluatePreference(available, selected, label, prefix, preferenceEvidence(club, criterion));
 }
 
 export function calculateClubScore(club, answers) {
@@ -92,6 +106,7 @@ export function calculateClubScore(club, answers) {
   }
 
   const messages = (key) => [...new Set(evaluations.map((item) => item[key]).filter(Boolean))];
+  const groupReasons = Object.keys(groups).map((group) => evaluations.find((item) => item.group === group && item.reason)?.reason);
   const warnings = messages('warning');
   const conditions = evaluations.filter(({ constraint }) => constraint);
   const sufficient = conditions.length > 0 && conditions.every(({ score }) => score !== null);
@@ -102,7 +117,7 @@ export function calculateClubScore(club, answers) {
     matchScore: availableWeight ? Math.round(weightedSum / availableWeight) : null,
     scores,
     participationStatus: warnings.length ? 'NEEDS_CONSIDERATION' : sufficient ? 'COMPATIBLE' : 'UNKNOWN',
-    matchReasons: messages('reason'),
+    matchReasons: [...new Set([...groupReasons.filter(Boolean), ...messages('reason')])],
     considerations: messages('consideration'),
     warnings,
     missingInformation: messages('missing'),

@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react'
-import { CalendarDays, CircleCheck, Clock3, Gauge, Image, ListChecks, Link2, Trophy, Users, Wallet } from 'lucide-react'
+import { CalendarDays, CircleCheck, Clock3, Gauge, HeartHandshake, Image, ListChecks, Link2, Sparkles, Trophy, Users, Wallet } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { getClub, getReviews } from '@/api/clubs'
 import { CategoryChip, ClubCover, CompareToggle, Rating, Stars } from '@/components/common/club-elements'
@@ -8,12 +8,12 @@ import { Breadcrumb } from '@/components/common/page-intro'
 import { EmptyState, ErrorState, Loading } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import type { Club } from '@/types/club'
-import { commitments, commitmentNotes, departments, formatDate, formatDecimal, formatFee, httpUrl, reviewerRoles, scheduleDays, schedulePeriods } from '@/utils/labels'
+import { commitments, commitmentNotes, departments, formatDate, formatDecimal, formatFee, httpUrl, notUpdated, reviewerRoles, scheduleDays, schedulePeriods } from '@/utils/labels'
 import { useRemote } from '@/utils/use-remote'
 import { ReportDialog, ReviewDialog, ReviewReportDialog } from './club-forms'
 
 function InfoList({ items }: { items: string[] | null }) {
-  if (!items?.length) return <p className="muted">Chưa có thông tin.</p>
+  if (!items?.length) return <p className="muted">{notUpdated}</p>
   return <ul className="info-list">{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
 }
 
@@ -35,11 +35,11 @@ function ActivityMedia({ club }: { club: Club }) {
       <ClubCover image={club.coverImage} name={club.name} category={club.category} demo />
       <p className="muted">Ảnh minh họa hoạt động.</p>
     </div>}
-    {!photos.length && !hasIllustration && <p className="muted">Chưa có hình ảnh hoạt động.</p>}
+    {!photos.length && !hasIllustration && <p className="muted">Hình ảnh hoạt động · {notUpdated}</p>}
     {video && /\.(mp4|webm|ogg)(?:$|[?#])/i.test(video)
       ? <video controls preload="metadata" src={video} className="activity-video" aria-label={'Video hoạt động ' + club.name} />
       : video ? <ExternalLinkText url={video} label="Xem video hoạt động" />
-        : <p className="muted">Chưa có video hoạt động.</p>}
+        : <p className="muted">Video hoạt động · {notUpdated}</p>}
   </InfoPanel>
 }
 
@@ -67,7 +67,15 @@ function ClubProfile({ club }: { club: Club }) {
       <div className="detail-grid">
         <div className="detail-stack">
           <InfoPanel title="Giới thiệu và hoạt động" icon={<ListChecks size={21} />}>
-            <p>{club.description}</p><InfoList items={club.activities} />
+            <p>{club.description}</p>
+            <dl className="info-dl info-dl-stacked">
+              <div><dt>Hình thức sinh hoạt</dt><dd>{club.activityFormat || notUpdated}</dd></div>
+              <div><dt>Hoạt động thường xuyên</dt><dd><InfoList items={club.activities} /></dd></div>
+            </dl>
+          </InfoPanel>
+          <InfoPanel title="Kỹ năng có thể học" icon={<Sparkles size={21} />}><InfoList items={club.skillsLearned} /></InfoPanel>
+          <InfoPanel title="Văn hóa và môi trường" icon={<HeartHandshake size={21} />}>
+            <p>{club.culture || notUpdated}</p>
           </InfoPanel>
           <InfoPanel title="Ban ngành" icon={<Users size={21} />}>
             <InfoList items={club.departments?.map((department) => departments[department] || department) ?? null} />
@@ -106,31 +114,36 @@ function ClubProfile({ club }: { club: Club }) {
         <aside className="detail-stack" aria-label="Thông tin tham gia">
           <InfoPanel title="Lịch sinh hoạt" icon={<CalendarDays size={21} />}>
             <dl className="info-dl">
-              <div><dt>Ngày</dt><dd>{club.scheduleDays?.map((day) => scheduleDays[day]).join(', ') || 'Chưa có thông tin'}</dd></div>
-              <div><dt>Khung giờ</dt><dd>{club.schedulePeriods?.map((period) => schedulePeriods[period]).join(', ') || 'Chưa có thông tin'}</dd></div>
-              <div><dt><Clock3 size={16} /> Thời gian</dt><dd>{club.weeklyHours === null ? 'Chưa có thông tin' : formatDecimal(club.weeklyHours) + ' giờ/tuần'}</dd></div>
+              <div><dt>Ngày</dt><dd>{club.scheduleDays?.map((day) => scheduleDays[day]).join(', ') || notUpdated}</dd></div>
+              <div><dt>Khung giờ</dt><dd>{club.schedulePeriods?.map((period) => schedulePeriods[period]).join(', ') || notUpdated}</dd></div>
+              <div><dt><Clock3 size={16} /> Thời gian</dt><dd>{club.weeklyHours === null ? notUpdated : formatDecimal(club.weeklyHours) + ' giờ/tuần'}</dd></div>
             </dl>
             {club.scheduleDescription && <p className="muted">{club.scheduleDescription}</p>}
           </InfoPanel>
           <InfoPanel title="Chi phí và cam kết" icon={<Wallet size={21} />}>
             <dl className="info-dl">
-              <div><dt>Chi phí</dt><dd>{formatFee(club.monthlyFee)}</dd></div>
-              <div><dt><Gauge size={16} /> Cam kết</dt><dd>{club.commitmentLevel ? commitments[club.commitmentLevel] : 'Chưa có thông tin'}</dd></div>
+              <div><dt>Hội phí hằng tháng</dt><dd>{formatFee(club.monthlyFee)}</dd></div>
+              <div><dt>Phí gia nhập</dt><dd>{formatFee(club.joiningFee, false)}</dd></div>
+              <div><dt><Gauge size={16} /> Cam kết</dt><dd>{club.commitmentLevel ? commitments[club.commitmentLevel] : notUpdated}</dd></div>
+            </dl>
+            <dl className="info-dl info-dl-stacked">
+              <div><dt>Chi phí phát sinh</dt><dd>{club.extraCosts || notUpdated}</dd></div>
             </dl>
             {club.commitmentLevel && <p className="muted">{commitmentNotes[club.commitmentLevel]}</p>}
           </InfoPanel>
           <InfoPanel title="Điều kiện và tuyển thành viên" icon={<Users size={21} />}>
             <InfoList items={club.requirements} />
             <dl className="info-dl info-dl-stacked">
-              <div><dt>Thời gian tuyển</dt><dd>{club.recruitmentPeriod || 'Chưa có thông tin'}</dd></div>
-              <div><dt>Tiêu chí tuyển</dt><dd>{club.recruitmentCriteria || 'Chưa có thông tin'}</dd></div>
+              <div><dt>Đối với người mới</dt><dd>{club.beginnerRequirements || notUpdated}</dd></div>
+              <div><dt>Thời gian tuyển</dt><dd>{club.recruitmentPeriod || notUpdated}</dd></div>
+              <div><dt>Tiêu chí tuyển</dt><dd>{club.recruitmentCriteria || notUpdated}</dd></div>
               <div>
                 <dt>Link tuyển thành viên</dt>
-                <dd><ExternalLinkText url={club.applicationUrl} label="Xem thông tin tuyển thành viên" fallback="Chưa có" /></dd>
+                <dd><ExternalLinkText url={club.applicationUrl} label="Xem thông tin tuyển thành viên" fallback={notUpdated} /></dd>
               </div>
               <div>
                 <dt>Fanpage CLB</dt>
-                <dd><ExternalLinkText url={club.fanpageUrl} label="Mở fanpage" fallback="Chưa có" /></dd>
+                <dd><ExternalLinkText url={club.fanpageUrl} label="Mở fanpage" fallback={notUpdated} /></dd>
               </div>
             </dl>
           </InfoPanel>

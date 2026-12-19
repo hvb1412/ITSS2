@@ -22,11 +22,12 @@ const feeConditions = {
   under_100k: 'c.monthly_fee > 0 AND c.monthly_fee < 100000',
   '100k_to_300k': 'c.monthly_fee BETWEEN 100000 AND 300000',
   over_300k: 'c.monthly_fee > 300000',
+  unknown: 'c.monthly_fee IS NULL',
 };
 
 const vietnameseUppercase = 'ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬĐÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ';
 
-export async function listClubs({ search, category, scheduleDay, feeRange, commitment }) {
+export async function listClubs({ search, category, scheduleDay, feeRange, maxMonthlyFee, commitment }) {
   const conditions = [];
   const values = [];
   if (search) {
@@ -40,6 +41,7 @@ export async function listClubs({ search, category, scheduleDay, feeRange, commi
   if (category) conditions.push('c.category = $' + values.push(category));
   if (scheduleDay) conditions.push('c.schedule_days ? $' + values.push(scheduleDay));
   if (feeRange) conditions.push(feeConditions[feeRange]);
+  if (maxMonthlyFee != null) conditions.push('c.monthly_fee <= $' + values.push(maxMonthlyFee));
   if (commitment) conditions.push('c.commitment_level = $' + values.push(commitment));
   const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
   const { rows } = await pool.query(`

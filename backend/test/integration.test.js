@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { demoQuestions } from '../src/database/demo-questions.js';
+import { demoClubs } from '../src/database/demo-clubs.js';
 import { quizVersion } from '../src/services/quiz-settings.js';
 
 const connectionString = process.env.TEST_DATABASE_URL;
@@ -94,7 +95,7 @@ test('DB and health: five tables, keys, checks, repeatable seed and CORS', async
     { 'PRIMARY KEY': 5, 'FOREIGN KEY': 3 });
 
   const baseline = await counts();
-  assert.deepEqual(baseline, { clubs: 25, profiles: 25, questions: 20,
+  assert.deepEqual(baseline, { clubs: demoClubs.length, profiles: demoClubs.length, questions: 20,
     options: demoQuestions.reduce((sum, question) => sum + question.options.length, 0), reviews: 4 });
   databaseScript('seed');
   assert.deepEqual(await counts(), baseline);
@@ -134,10 +135,15 @@ test('Catalog: literal case-insensitive search, combined filters, fee boundaries
     testRecords.clubs.push(club.id);
   }
   for (const [feeRange, expected] of Object.entries({
-    free: [0], under_100k: [99999], '100k_to_300k': [100000, 300000], over_300k: [300001],
+    free: [0], under_100k: [99999], '100k_to_300k': [100000, 300000], over_300k: [300001], unknown: [null],
   })) {
     assert.deepEqual((await search({ feeRange, search: prefix })).data.map(({ monthlyFee }) => monthlyFee), expected);
   }
+  assert.deepEqual((await search({ search: prefix, maxMonthlyFee: 100000 })).data.map(({ monthlyFee }) => monthlyFee), [0, 99999, 100000]);
+  assert.deepEqual((await search({ search: prefix, maxMonthlyFee: 0 })).data.map(({ monthlyFee }) => monthlyFee), [0]);
+  await request('/clubs?maxMonthlyFee=-1', { status: 400 });
+  await request('/clubs?maxMonthlyFee=1.5', { status: 400 });
+  await request('/clubs?maxMonthlyFee=2147483648', { status: 400 });
   await request('/clubs?category=invalid', { status: 400 });
   await request('/clubs/abc', { status: 400 });
   await request('/clubs/2147483647', { status: 404 });
@@ -147,6 +153,9 @@ test('Catalog: literal case-insensitive search, combined filters, fee boundaries
   assert.equal(club.weeklyHours, 3);
   assert.equal(club.lastUpdatedAt, '2026-12-08');
   assert.ok(club.isDemo && club.sourceName && club.activities.length && club.departments.length);
+  assert.ok(club.activityFormat && club.culture && club.skillsLearned.length && club.beginnerRequirements);
+  assert.equal(club.joiningFee, 0);
+  assert.ok(club.extraCosts);
   assert.equal(club.videoUrl, null);
 });
 
@@ -162,7 +171,7 @@ test('Integrated flow: questions → ranked results → detail → compare → r
     else assert.ok(question.options.every((option) => !Object.hasOwn(option, 'value')));
   }
   const optionIndices = [[1], [0, 6], [0, 1, 2], [0], [0, 1, 3], [1, 4, 7], [1, 2], [1],
-    3, 4, 4, 4, 3, [5], [1], [1], [1], [1], [0], [0, 6]];
+    3, 4, 4, 4, 3, [5], [1], [1], [2], [1], [0], [0, 6]];
   const answers = questions.map((question, index) => {
     const selection = optionIndices[index];
     return { questionId: question.id, ...(Array.isArray(selection)
@@ -188,6 +197,7 @@ test('Integrated flow: questions → ranked results → detail → compare → r
   const { profile, recommendations: results } = result;
   assert.deepEqual(profile.personality, { social: 3, teamwork: 4, challenge: 4, structure: 4, creativity: 3 });
   assert.equal(profile.title, 'Người học hỏi và phát triển');
+  assert.equal(profile.preferredEnvironment, 'Khuyến khích học hỏi và phát triển kỹ năng');
   assert.equal(results[0].clubName, 'CLB Lập trình');
   assert.equal(results[0].matchScore, 100);
   assert.equal(results[0].participationStatus, 'COMPATIBLE');

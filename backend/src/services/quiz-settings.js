@@ -1,4 +1,4 @@
-export const quizVersion = 2;
+export const quizVersion = 3;
 export const questionCount = 20;
 
 export const groups = {

@@ -70,7 +70,9 @@ export function ReviewDialog({ club, onCreated }: { club: Club; onCreated: () =>
             </div>
           </fieldset>
           <div className="field"><label htmlFor="review-comment">Nhận xét</label>
-            <textarea id="review-comment" rows={3} value={comment} maxLength={500} required onChange={(event) => setComment(event.target.value)} />
+            <small className="muted" id="review-guidance">Bạn đã tham gia hoạt động nào? Chia sẻ chi phí, thời gian dành mỗi tuần, bầu không khí và cách CLB hỗ trợ người mới.</small>
+            <textarea id="review-comment" rows={4} value={comment} maxLength={500} required aria-describedby="review-guidance"
+              onChange={(event) => setComment(event.target.value)} />
             <small className="character-count">{comment.length}/500</small>
           </div>
           {error && <p className="form-error" role="alert">{error}</p>}

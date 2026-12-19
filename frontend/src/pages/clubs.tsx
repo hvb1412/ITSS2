@@ -32,18 +32,37 @@ function SearchInput({ search, onSearch }: { search: string; onSearch: (value: s
   </form>
 }
 
+function BudgetFilter({ amount, onApply }: { amount: string; onApply: (value: string) => void }) {
+  const [draft, setDraft] = useState(amount)
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    onApply(draft === '' ? '' : String(Number(draft)))
+  }
+
+  return <form className="budget-filter" onSubmit={submit}>
+    <label className="field"><span>Hội phí tối đa (đ/tháng)</span>
+      <input type="number" min={0} max={2147483647} step={1} inputMode="numeric" placeholder="Ví dụ 150000"
+        value={draft} onChange={(event) => setDraft(event.target.value)} />
+    </label>
+    <Button type="submit" variant="outline" disabled={draft === amount}>Áp dụng</Button>
+  </form>
+}
+
 export function ClubsPage() {
   const [params, setParams] = useSearchParams()
   const query = params.toString()
   const search = params.get('search') ?? ''
+  const budget = params.get('maxMonthlyFee') ?? ''
   const request = useCallback((signal: AbortSignal) => getClubs(query, signal), [query])
   const clubs = useRemote(request)
-  const hasFilters = Boolean(search || filters.some(({ key }) => params.has(key)))
+  const hasFilters = Boolean(search || params.has('maxMonthlyFee') || filters.some(({ key }) => params.has(key)))
   const reset = () => setParams({})
   function setFilter(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
+    if (key === 'feeRange') next.delete('maxMonthlyFee')
+    if (key === 'maxMonthlyFee' && value) next.delete('feeRange')
     setParams(next)
   }
 
@@ -69,6 +88,8 @@ export function ClubsPage() {
             </span>
           </div>)}
         </div>
+        <BudgetFilter key={budget + '/' + (params.get('feeRange') ?? '')} amount={budget}
+          onApply={(value) => setFilter('maxMonthlyFee', value)} />
       </section>
       {clubs.loading && <Loading label="Đang tìm câu lạc bộ…" />}
       {clubs.error && <ErrorState message={clubs.error.message} retry={clubs.reload} />}

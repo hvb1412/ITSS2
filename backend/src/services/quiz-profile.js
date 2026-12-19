@@ -85,6 +85,7 @@ export function generateUserProfile(answers) {
     goals: labels('goals'),
     skills: labels('skills'),
     preferredActivities: [...labels('hobbies'), ...labels('formats')],
+    preferredEnvironment: firstLabel('club_role'),
     preferredRoles: labels('roles'),
     personality,
     conditions: {

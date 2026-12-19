@@ -56,6 +56,7 @@ export interface OrientationProfile {
   goals: string[]
   skills: string[]
   preferredActivities: string[]
+  preferredEnvironment?: string | null
   preferredRoles: string[]
   personality: Personality
   conditions: ParticipationConditions

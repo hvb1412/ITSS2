@@ -1,5 +1,6 @@
 import pool from './connection.js';
 import { demoClubs, demoReviews } from './demo-clubs.js';
+import { demoClubDetails } from './demo-club-details.js';
 import { seedOrientation } from './seed-orientation.js';
 
 async function seed() {
@@ -26,6 +27,19 @@ async function seed() {
         values,
       );
       clubIds.set(club.name, rows[0].id);
+    }
+
+    for (const { name, shortName } of demoClubs) {
+      const details = demoClubDetails[shortName];
+      if (!details) continue;
+      await client.query(`
+        UPDATE clubs SET activity_format = COALESCE(activity_format, $2),
+          joining_fee = COALESCE(joining_fee, $3), extra_costs = COALESCE(extra_costs, $4),
+          skills_learned = COALESCE(skills_learned, $5), culture = COALESCE(culture, $6),
+          beginner_requirements = COALESCE(beginner_requirements, $7)
+        WHERE id = $1 AND is_demo
+      `, [clubIds.get(name), details.activityFormat, details.joiningFee, details.extraCosts,
+        JSON.stringify(details.skillsLearned), details.culture, details.beginnerRequirements]);
     }
 
     await seedOrientation(client, new Map(demoClubs.map((club) => [clubIds.get(club.name), club.shortName])));
