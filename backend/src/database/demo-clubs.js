@@ -1,8 +1,19 @@
 import { additionalDemoClubs } from './additional-demo-clubs.js';
+import { demoAchievements } from './demo-club-achievements.js';
+
+const fanpageUrl = 'https://www.facebook.com/hvb1412?locale=vi_VN';
 
 function club(profile, matchingProfile) {
-  return { ...profile, matchingProfile, sourceName: 'Bộ dữ liệu minh họa ClubMatch – Aチーム',
-    lastUpdatedAt: '2026-12-08', isDemo: true };
+  const activityImage = `/images/clubs/${profile.category}-activity.webp`;
+  return {
+    ...profile, matchingProfile,
+    coverImage: profile.coverImage ?? activityImage,
+    images: profile.coverImage ? [activityImage, profile.coverImage] : [activityImage],
+    videoUrl: `/images/clubs/${profile.category}-intro.mp4`,
+    achievements: [demoAchievements[profile.shortName]],
+    fanpageUrl, sourceUrl: fanpageUrl, sourceName: 'Fanpage CLB',
+    lastUpdatedAt: '2026-12-08', isDemo: true,
+  };
 }
 
 export const demoClubs = [
@@ -164,4 +175,29 @@ export const demoReviews = [
   ['CLB Lập trình', 'Gia Huy (minh họa)', 'former_member', 4, 'Phù hợp với người mới. Mình thấy cần dành thêm thời gian để ôn sau mỗi buổi.'],
   ['CLB Robotics', 'Bảo Ngọc (minh họa)', 'current_member', 5, 'Mình thích được trực tiếp thử linh kiện và kiểm tra nguyên mẫu cùng nhóm.'],
   ['CLB Tiếng Nhật', 'Hà Linh (minh họa)', 'current_member', 4, 'Các nhóm nhỏ giúp mình có cơ hội nói nhiều hơn trong mỗi buổi.'],
+  ['CLB Tiếng Anh', 'Khánh Vy', 'current_member', 5, 'Buổi đầu mình được ghép nhóm nhỏ và ai cũng có lượt nói. Chỉ cần dành sáng Chủ nhật và CLB không thu hội phí.'],
+  ['CLB Truyền thông', 'Tuấn Kiệt', 'former_member', 4, 'Mình được góp ý từ bản nháp đầu tiên. Gần ngày chạy sự kiện cần dành thêm thời gian để quay và chỉnh nội dung.'],
+  ['CLB Âm nhạc', 'Bảo Trâm', 'current_member', 5, 'Tập theo ban nhạc giúp mình giữ nhịp tốt hơn. Nhóm chia tiền phòng khi cần thêm buổi tập ngoài lịch.'],
+  ['CLB Nhiếp ảnh', 'Đức Anh', 'current_member', 5, 'Mình dùng điện thoại ở buổi đầu và vẫn có nhiều ảnh để nhận góp ý. Các buổi đi chụp ngoài trường cần tự túc đi lại.'],
+  ['CLB Bóng đá', 'Nhật Minh', 'current_member', 4, 'Buổi tập thử khá thoải mái. Nên mang giày phù hợp và dành trọn buổi chiều Chủ nhật cho đội.'],
+  ['CLB Tình nguyện', 'Thảo Chi', 'former_member', 5, 'Mình được ghép với người đã quen việc ở ca đầu. Chọn ca theo lịch học được và chỉ cần tự túc đi lại.'],
+  ['CLB Khởi nghiệp', 'Gia Bảo', 'current_member', 4, 'Nhóm có mốc phản hồi rõ ràng. Mình học được cách phỏng vấn, nhưng cần dành đều hai buổi tối mỗi tuần.'],
+  ['CLB Khoa học Dữ liệu', 'Quỳnh Anh', 'current_member', 5, 'Notebook mẫu giúp mình làm quen nhanh. Bài nhập môn Python khá hữu ích trước khi vào dự án nhóm.'],
+  ['CLB Thiết kế Sản phẩm Số', 'Hoài An', 'former_member', 4, 'Lần đầu làm thử nghiệm mình được một bạn cùng nhóm chỉ cách đặt câu hỏi. Tiền in nguyên mẫu giấy có chia theo nhóm.'],
+  ['CLB Nghiên cứu Khoa học', 'Duy Khang', 'current_member', 5, 'Buổi thảo luận có tài liệu gửi sẵn. Mình dành thêm khoảng một giờ đọc trước và không phải đóng hội phí.'],
+  ['CLB Tiếng Hàn', 'Ngọc Mai', 'current_member', 5, 'Nhóm nhập môn bắt đầu với Hangul. Các bạn cùng cặp kiên nhẫn sửa phát âm cho mình ở từng buổi.'],
+  ['CLB Giao lưu Quốc tế', 'Hải Yến', 'former_member', 4, 'Người mới được hướng dẫn ở bàn đón khách. Mình luyện được cách mở đầu câu chuyện với các bạn quốc tế.'],
+  ['CLB Nhảy Hiện đại', 'Thanh Trúc', 'current_member', 5, 'Các bạn chia bài thành từng đoạn nên người mới bắt nhịp được. Tập tiết mục có thể thêm lịch vào cuối tuần.'],
+  ['CLB Đọc và Viết', 'Linh Đan', 'current_member', 5, 'Mình có thể mang bản nháp rất ngắn để nhận phản hồi. Buổi sáng Chủ nhật nhẹ nhàng và không mất hội phí.'],
+  ['CLB Kịch Sân khấu', 'Huyền Trang', 'former_member', 4, 'Hậu đài và diễn viên phối hợp theo lịch tổng duyệt. Đợt dựng vở cần nhiều thời gian hơn các buổi tập thường.'],
+  ['CLB Tranh biện', 'Quang Huy', 'current_member', 5, 'Mình được góp ý cách xây dựng luận điểm sau từng lượt thử. Đọc đề trước giúp buổi tập hiệu quả hơn.'],
+  ['CLB Tổ chức Sự kiện', 'Thiên Phúc', 'current_member', 4, 'Có bảng phân công rõ ràng và người hướng dẫn ở buổi đầu. Gần ngày tổ chức, lịch có thể dày hơn.'],
+  ['CLB Cầu lông', 'Hoàng Long', 'former_member', 4, 'Nhóm chia theo trình độ. Hội phí đã gồm tiền sân và cầu, còn vợt và giày mình tự chuẩn bị.'],
+  ['CLB Chạy bộ', 'Yến Nhi', 'current_member', 5, 'Có nhóm chạy chậm cho người mới. Mình chỉ cần mang giày, nước và đến đúng giờ khởi động.'],
+  ['CLB Bóng rổ', 'Trung Hiếu', 'current_member', 4, 'Buổi tập thử giúp mình chọn đội phù hợp. Cần thu xếp cả hai buổi cuối tuần nếu muốn tập với đội ổn định.'],
+  ['CLB Môi trường', 'Phương Thảo', 'former_member', 5, 'Điểm đổi đồ có hướng dẫn rõ từng việc. Mình chọn được ca vừa với lịch học và được CLB chuẩn bị dụng cụ.'],
+  ['CLB Đồng hành Học tập', 'Tú Anh', 'current_member', 5, 'Người đi trước xem giúp tài liệu mình soạn. Nên dành thời gian chuẩn bị trước buổi kèm để giải thích dễ hiểu hơn.'],
+  ['CLB Board Game', 'Mai Phương', 'current_member', 5, 'Bàn chơi thử giải thích luật rất dễ hiểu. Mình đến một mình vẫn ghép được nhóm và không phải đóng phí.'],
+  ['CLB Podcast Sinh viên', 'Bình An', 'current_member', 5, 'Mình bắt đầu từ việc viết câu hỏi cho khách mời. Nhóm cho dùng thiết bị chung và góp ý bản dựng đầu tiên.'],
+  ['CLB Vườn Sinh viên', 'An Nhiên', 'current_member', 5, 'Có bạn đi cùng ca đầu nên mình học được cách ươm cây. Đăng ký ca theo tuần giúp mình dễ sắp xếp lịch học.'],
 ];

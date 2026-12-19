@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { demoQuestions } from '../src/database/demo-questions.js';
-import { demoClubs } from '../src/database/demo-clubs.js';
+import { demoClubs, demoReviews } from '../src/database/demo-clubs.js';
 import { quizVersion } from '../src/services/quiz-settings.js';
 
 const connectionString = process.env.TEST_DATABASE_URL;
@@ -96,7 +96,7 @@ test('DB and health: five tables, keys, checks, repeatable seed and CORS', async
 
   const baseline = await counts();
   assert.deepEqual(baseline, { clubs: demoClubs.length, profiles: demoClubs.length, questions: 20,
-    options: demoQuestions.reduce((sum, question) => sum + question.options.length, 0), reviews: 4 });
+    options: demoQuestions.reduce((sum, question) => sum + question.options.length, 0), reviews: demoReviews.length });
   databaseScript('seed');
   assert.deepEqual(await counts(), baseline);
   const { data: [club] } = await request('/clubs');
@@ -156,7 +156,10 @@ test('Catalog: literal case-insensitive search, combined filters, fee boundaries
   assert.ok(club.activityFormat && club.culture && club.skillsLearned.length && club.beginnerRequirements);
   assert.equal(club.joiningFee, 0);
   assert.ok(club.extraCosts);
-  assert.equal(club.videoUrl, null);
+  assert.ok(club.achievements.length && club.images.length && club.videoUrl.endsWith('.mp4'));
+  assert.equal(club.fanpageUrl, 'https://www.facebook.com/hvb1412?locale=vi_VN');
+  assert.equal(club.sourceUrl, club.fanpageUrl);
+  assert.equal(club.applicationUrl, null);
 });
 
 test('Integrated flow: questions → ranked results → detail → compare → review and report', async () => {

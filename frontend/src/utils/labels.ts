@@ -60,3 +60,8 @@ export function httpUrl(value: string | null | undefined) {
     return null
   }
 }
+
+export function mediaUrl(value: string | null | undefined) {
+  if (value?.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value
+  return httpUrl(value)
+}

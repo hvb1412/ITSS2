@@ -79,7 +79,7 @@ Chuỗi kết nối PostgreSQL chỉ nằm ở Backend. Seed là bước thiết
 
 ## Dữ liệu và phạm vi
 
-- Seed gồm 28 CLB, 20 câu hỏi, 133 lựa chọn và 4 đánh giá minh họa. Hồ sơ minh họa có nhãn riêng. Các mục hồ sơ còn thiếu hiển thị “Chưa cập nhật”.
+- Seed gồm 28 hồ sơ CLB giả lập, 20 câu hỏi, 133 lựa chọn và 29 đánh giá mẫu. Các hồ sơ dùng chung một fanpage theo cấu hình demo và mô phỏng quy trình kiểm duyệt của trưởng CLB. Cơ sở dữ liệu giữ cờ `is_demo` để phân biệt các bản ghi mẫu. Link tuyển là tùy chọn.
 - Tên và vai trò người đánh giá do người dùng tự khai và được hiển thị công khai. Báo sai lưu nội dung để nhóm xem trong PostgreSQL.
 - Tiến độ, kết quả và lựa chọn so sánh lưu trong trình duyệt đang dùng. Hồ sơ định hướng và radar phản ánh các câu trả lời tự đánh giá.
 - Task No.1–15, No.17–18 được hiện thực trong mã nguồn. No.16 được ghi nhận trong [kết quả kiểm thử](docs/test-cases.md). No.20 có cấu hình triển khai, dữ liệu và kịch bản demo. No.19 thuộc giai đoạn sau khi cả hai nhóm hoàn thành.
@@ -87,7 +87,9 @@ Chuỗi kết nối PostgreSQL chỉ nằm ở Backend. Seed là bước thiết
 <details>
 <summary>Ảnh minh họa và prompt tạo ảnh</summary>
 
-Ảnh sinh viên và các ảnh cover demo được tạo bằng công cụ imagegen tích hợp. Ảnh lưu tại `frontend/public/images/campus.webp` và `frontend/public/images/clubs/`.
+Ảnh sinh viên và các ảnh cover demo được tạo bằng công cụ imagegen tích hợp. Ảnh lưu tại `frontend/public/images/campus.webp` và `frontend/public/images/clubs/`. Ảnh `*-activity.webp` và clip `*-intro.mp4` được dùng theo nhóm lĩnh vực. Clip được dựng từ ảnh.
+
+> Use case: photorealistic-natural. Generate one clean contact sheet for the ClubMatch Vietnamese university demo, exactly 2 columns × 3 rows of independent wide landscape photographs, edge-to-edge, no borders and no gutters. Split x at exactly 50%, y at exactly one third and two thirds. Top left: two Vietnamese university students in their twenties pair-program with laptops and paper notes at a campus workshop. Top right: small Vietnamese college language exchange group practices conversation with open notebooks. Middle left: four Vietnamese college students around a table planning a campus event, sticky notes and notebooks. Middle right: Vietnamese college student creative club rehearses or records a performance in a campus arts room, camera and microphone. Bottom left: friendly mixed Vietnamese college team warming up and passing a ball on an outdoor campus multisport court. Bottom right: Vietnamese college volunteers outdoors plant seedlings in a small campus community garden. Natural campus daylight, unstaged editorial framing, realistic clothing, each subject centered inside their own cell for wide cropping. No readable text, no logos, no watermarks, no graphic embellishments.
 
 > Photorealistic-natural website hero asset for a Vietnamese university club discovery platform. Wide landscape 3:2, candid outdoor editorial photograph of five fictional Vietnamese college students in their early twenties at a campus club meetup, seated and gathered at a wooden picnic table, laughing and chatting naturally with notebooks and laptop, comfortable contemporary clothes, one denim blue jacket, warm sunlight, green trees and university buildings softly blurred behind, youthful, welcoming campus atmosphere, high quality modern lifestyle photography, balanced composition with people across center, no logos, no text, no watermark.
 

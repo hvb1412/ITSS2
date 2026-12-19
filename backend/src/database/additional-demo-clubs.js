@@ -348,7 +348,7 @@ export const additionalDemoClubs = [
     activities: ['Viết kịch bản', 'Phỏng vấn khách mời', 'Thu và dựng âm thanh'],
     departments: ['technical', 'media', 'external'], scheduleDays: ['weekday'], schedulePeriods: ['evening'],
     scheduleDescription: 'Thứ Năm, 19:00–21:00. Có thêm thời gian dựng theo nhóm trước khi ra tập.',
-    weeklyHours: 3, commitmentLevel: 'medium',
+    weeklyHours: 3, monthlyFee: 60000, commitmentLevel: 'medium',
     benefits: ['Thực hành phỏng vấn', 'Có sản phẩm âm thanh để giới thiệu trong hồ sơ cá nhân'],
     requirements: ['Có thể làm việc theo tiến độ của tập phụ trách'], recruitmentPeriod: 'Đầu mỗi học kỳ',
     recruitmentCriteria: 'Gửi một ý tưởng chủ đề hoặc kịch bản ngắn.',

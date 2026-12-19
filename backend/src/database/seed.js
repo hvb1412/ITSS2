@@ -29,17 +29,22 @@ async function seed() {
       clubIds.set(club.name, rows[0].id);
     }
 
-    for (const { name, shortName } of demoClubs) {
-      const details = demoClubDetails[shortName];
+    for (const club of demoClubs) {
+      const details = demoClubDetails[club.shortName];
       if (!details) continue;
       await client.query(`
         UPDATE clubs SET activity_format = COALESCE(activity_format, $2),
           joining_fee = COALESCE(joining_fee, $3), extra_costs = COALESCE(extra_costs, $4),
           skills_learned = COALESCE(skills_learned, $5), culture = COALESCE(culture, $6),
-          beginner_requirements = COALESCE(beginner_requirements, $7)
+          beginner_requirements = COALESCE(beginner_requirements, $7),
+          monthly_fee = COALESCE(monthly_fee, $8), achievements = COALESCE(NULLIF(achievements, '[]'::jsonb), $9),
+          cover_image = COALESCE(NULLIF(cover_image, ''), $10), images = COALESCE(NULLIF(images, '[]'::jsonb), $11),
+          video_url = COALESCE(NULLIF(video_url, ''), $12), fanpage_url = $13, source_url = $13, source_name = $14
         WHERE id = $1 AND is_demo
-      `, [clubIds.get(name), details.activityFormat, details.joiningFee, details.extraCosts,
-        JSON.stringify(details.skillsLearned), details.culture, details.beginnerRequirements]);
+      `, [clubIds.get(club.name), details.activityFormat, details.joiningFee, details.extraCosts,
+        JSON.stringify(details.skillsLearned), details.culture, details.beginnerRequirements, club.monthlyFee,
+        JSON.stringify(club.achievements), club.coverImage, JSON.stringify(club.images), club.videoUrl,
+        club.fanpageUrl, club.sourceName]);
     }
 
     await seedOrientation(client, new Map(demoClubs.map((club) => [clubIds.get(club.name), club.shortName])));

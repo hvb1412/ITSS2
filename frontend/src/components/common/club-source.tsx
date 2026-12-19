@@ -13,6 +13,6 @@ export function ClubSource({ club }: { club: Club }) {
   const href = httpUrl(club.sourceUrl)
   return <div className="source-label">
     {href ? <ExternalLinkText url={href} label={club.sourceName || 'Xem nguồn thông tin'} /> : <span>{sourceName}</span>}
-    {club.isDemo && <span className="chip theme-orange">Dữ liệu minh họa · Chưa xác minh</span>}
+    {club.isDemo && <small className="muted">Quy trình demo lấy thông tin từ fanpage và gửi trưởng CLB kiểm duyệt.</small>}
   </div>
 }

@@ -3,7 +3,7 @@ import { Check, Compass, ImageOff, Plus, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCompare } from '@/contexts/compare'
 import type { Category } from '@/types/club'
-import { categories, categoryLabel, formatDecimal, httpUrl } from '@/utils/labels'
+import { categories, categoryLabel, formatDecimal, mediaUrl } from '@/utils/labels'
 
 export function CategoryChip({ category }: { category: Category | null }) {
   return <span className={'chip theme-' + (category ? categories[category].color : 'neutral')}>{categoryLabel(category)}</span>
@@ -13,14 +13,13 @@ export function ClubCover({ image, name, category, demo = false }: {
   image: string | null; name: string; category: Category | null; demo?: boolean
 }) {
   const [broken, setBroken] = useState<string | null>(null)
-  const source = image?.startsWith('/') && !image.startsWith('//') ? image : httpUrl(image)
+  const source = mediaUrl(image)
   const Icon = category ? categories[category].icon : Compass
   return (
     <div className={'club-cover theme-' + (category ? categories[category].color : 'neutral')}>
       {source && source !== broken
         ? <img src={source} alt={(demo ? 'Ảnh minh họa ' : 'Ảnh đại diện ') + name} loading="lazy" onError={() => setBroken(source)} />
         : <div className="cover-placeholder"><Icon size={42} /><span><ImageOff size={13} /> Chưa có ảnh</span></div>}
-      {demo && <span className="cover-label">Dữ liệu minh họa</span>}
     </div>
   )
 }

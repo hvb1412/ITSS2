@@ -113,7 +113,6 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .cover-placeholder { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .4rem;
   width: 100%; height: 100%; color: var(--tone-ink); }
 .cover-placeholder span { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 600; }
-.cover-label { position: absolute; bottom: .55rem; right: .55rem; background: #fff; color: #263b57; border: 1px solid #e4eaf4; border-radius: 5px; padding: .13rem .4rem; font-size: .73rem; font-weight: 700; }
 .club-card-body { display: flex; align-items: flex-start; flex-direction: column; flex: 1; padding: 1.03rem; }
 .chip { display: inline-flex; align-items: center; border-radius: 6px; padding: .17rem .45rem; font-size: .76rem;
   font-weight: 700; line-height: 1.55; background: var(--tone-fill); color: var(--tone-ink); }
@@ -191,15 +190,27 @@ body:has(.compare-dock) .site-footer { padding-bottom: 8rem; }
 .info-dl-stacked { margin-top: .85rem; }
 .info-dl-stacked > div { display: grid; gap: .1rem; }
 .info-dl-stacked dd { text-align: left; }
+.recruitment-content { display: grid; gap: .9rem; }
+.recruitment-content h3 { font-size: .9rem; line-height: 1.4; letter-spacing: 0; }
+.recruitment-checklist { display: grid; gap: .38rem; margin-top: .39rem; font-size: .9rem; }
+.recruitment-checklist li, .recruitment-details dt { display: flex; align-items: flex-start; gap: .55rem; }
+.recruitment-content svg { flex: none; }
+.recruitment-checklist svg { color: #16816f; margin-top: .15rem; }
+.recruitment-beginners { display: flex; align-items: flex-start; gap: .55rem; padding: .75rem; border-radius: 10px; background: var(--surface-blue); }
+.recruitment-beginners > svg, .recruitment-details dt svg { color: var(--primary); margin-top: .1rem; }
+.recruitment-beginners p { margin-top: .2rem; color: #304762; font-size: .9rem; }
+.recruitment-details { display: grid; gap: .7rem; font-size: .9rem; }
+.recruitment-details div + div { border-top: 1px solid var(--line); padding-top: .7rem; }
+.recruitment-details dt { font-weight: 700; }
+.recruitment-details dd { margin: .13rem 0 0 1.675rem; color: var(--muted); }
+.recruitment-links { display: grid; gap: .45rem; }
 .external-link { color: #184bb9; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; }
 .external-link:hover { text-decoration: underline; }
 .source-label { display: grid; justify-items: start; gap: .35rem; font-size: .875rem; overflow-wrap: anywhere; }
 .source-label + p { font-size: .86rem; margin-top: .5rem; margin-bottom: .8rem; }
 .media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-.media-example { max-width: 29rem; margin-bottom: .65rem; }
-.media-grid .club-cover, .media-example .club-cover { border-radius: 10px; }
-.media-example p { margin-top: .24rem; font-size: .83rem; }
-.activity-video { max-width: 100%; border-radius: 10px; margin-top: .65rem; }
+.media-grid .club-cover { border-radius: 10px; }
+.activity-video { display: block; width: 100%; max-width: 42rem; aspect-ratio: 16 / 9; border-radius: 10px; margin-top: .65rem; background: #101f35; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem; margin-bottom: .75rem; }
 .panel-heading h2 { margin: 0; }
 .reviews-summary { background: var(--surface); border-radius: 10px; padding: .64rem .75rem; margin-bottom: .5rem; }

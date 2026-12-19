@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react'
-import { CalendarDays, CircleCheck, Clock3, Gauge, HeartHandshake, Image, ListChecks, Link2, Sparkles, Trophy, Users, Wallet } from 'lucide-react'
+import { CalendarDays, CircleCheck, ClipboardList, Clock3, ExternalLink, Gauge, HeartHandshake, Image, ListChecks, Link2, Sparkles, Trophy, Users, Wallet } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { getClub, getReviews } from '@/api/clubs'
 import { CategoryChip, ClubCover, CompareToggle, Rating, Stars } from '@/components/common/club-elements'
@@ -8,7 +8,7 @@ import { Breadcrumb } from '@/components/common/page-intro'
 import { EmptyState, ErrorState, Loading } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import type { Club } from '@/types/club'
-import { commitments, commitmentNotes, departments, formatDate, formatDecimal, formatFee, httpUrl, notUpdated, reviewerRoles, scheduleDays, schedulePeriods } from '@/utils/labels'
+import { commitments, commitmentNotes, departments, formatDate, formatDecimal, formatFee, httpUrl, mediaUrl, notUpdated, reviewerRoles, scheduleDays, schedulePeriods } from '@/utils/labels'
 import { useRemote } from '@/utils/use-remote'
 import { ReportDialog, ReviewDialog, ReviewReportDialog } from './club-forms'
 
@@ -22,24 +22,54 @@ function InfoPanel({ title, icon, children }: { title: string; icon: ReactNode; 
 }
 
 function ActivityMedia({ club }: { club: Club }) {
-  const photos = (club.images ?? []).map((image) =>
-    image.startsWith('/') && !image.startsWith('//') ? image : httpUrl(image)).filter((image) => image !== null)
-  const hasIllustration = !photos.length && club.isDemo && club.coverImage
-  const video = httpUrl(club.videoUrl)
+  const photos = (club.images ?? []).map(mediaUrl).filter((image) => image !== null)
+  const cover = mediaUrl(club.coverImage)
+  if (!photos.length && club.isDemo && cover) photos.push(cover)
+  const video = mediaUrl(club.videoUrl)
 
   return <InfoPanel title="Hình ảnh và video" icon={<Image size={21} />}>
     {photos.length > 0 && <div className="media-grid">
       {photos.map((photo, index) => <ClubCover key={index} image={photo} name={club.name} category={club.category} demo={club.isDemo} />)}
     </div>}
-    {hasIllustration && <div className="media-example">
-      <ClubCover image={club.coverImage} name={club.name} category={club.category} demo />
-      <p className="muted">Ảnh minh họa hoạt động.</p>
-    </div>}
-    {!photos.length && !hasIllustration && <p className="muted">Hình ảnh hoạt động · {notUpdated}</p>}
+    {!photos.length && <p className="muted">Hình ảnh hoạt động · {notUpdated}</p>}
     {video && /\.(mp4|webm|ogg)(?:$|[?#])/i.test(video)
-      ? <video controls preload="metadata" src={video} className="activity-video" aria-label={'Video hoạt động ' + club.name} />
+      ? <video controls preload="none" poster={photos[0]} src={video} className="activity-video" aria-label={'Video giới thiệu ' + club.name} />
       : video ? <ExternalLinkText url={video} label="Xem video hoạt động" />
         : <p className="muted">Video hoạt động · {notUpdated}</p>}
+  </InfoPanel>
+}
+
+function Recruitment({ club }: { club: Club }) {
+  const fanpage = httpUrl(club.fanpageUrl)
+  const application = httpUrl(club.applicationUrl)
+
+  return <InfoPanel title="Điều kiện và tuyển thành viên" icon={<Users size={21} />}>
+    <div className="recruitment-content">
+      <div>
+        <h3>Điều kiện tham gia</h3>
+        {club.requirements?.length ? <ul className="recruitment-checklist">
+          {club.requirements.map((item, index) => <li key={index}><CircleCheck size={17} aria-hidden="true" />{item}</li>)}
+        </ul> : <p className="muted">{notUpdated}</p>}
+      </div>
+      <div className="recruitment-beginners">
+        <Sparkles size={18} aria-hidden="true" />
+        <div><h3>Dành cho người mới</h3><p>{club.beginnerRequirements || notUpdated}</p></div>
+      </div>
+      <dl className="recruitment-details">
+        <div><dt><CalendarDays size={18} aria-hidden="true" />Thời gian tuyển</dt>
+          <dd>{club.recruitmentPeriod || notUpdated}</dd></div>
+        <div><dt><ClipboardList size={18} aria-hidden="true" />Tiêu chí tuyển</dt>
+          <dd>{club.recruitmentCriteria || notUpdated}</dd></div>
+      </dl>
+      {(fanpage || application) && <div className="recruitment-links">
+        {fanpage && <Button asChild variant="soft">
+          <a href={fanpage} target="_blank" rel="noreferrer">Mở fanpage CLB <ExternalLink size={16} aria-hidden="true" /></a>
+        </Button>}
+        {application && <Button asChild variant="outline">
+          <a href={application} target="_blank" rel="noreferrer">Link tuyển thành viên <ExternalLink size={16} aria-hidden="true" /></a>
+        </Button>}
+      </div>}
+    </div>
   </InfoPanel>
 }
 
@@ -91,22 +121,22 @@ function ClubProfile({ club }: { club: Club }) {
             {reviews.error && <ErrorState message={reviews.error.message} retry={reviews.reload} />}
             {reviews.data && (reviews.data.reviewCount ? <>
               <div className="reviews-summary"><Rating average={reviews.data.averageRating} count={reviews.data.reviewCount} stars /></div>
-              <ul className="review-list">{reviews.data.reviews.map((review) => (
-                <li key={review.id} className="review-item">
+              <ul className="review-list">{reviews.data.reviews.map((review) => {
+                const name = review.isDemo ? review.reviewerName.replace(/ \(minh họa\)$/, '') : review.reviewerName
+                return <li key={review.id} className="review-item">
                   <div className="review-heading">
                     <div>
-                      <strong>{review.reviewerName}</strong>
+                      <strong>{name}</strong>
                       <div className="review-byline">{reviewerRoles[review.reviewerRole]} · {formatDate(review.createdAt)}</div>
                     </div>
                     <Stars value={review.rating} />
                   </div>
                   <p>{review.comment}</p>
                   <div className="review-actions">
-                    {review.isDemo && <span className="chip theme-orange">Đánh giá minh họa</span>}
-                    <ReviewReportDialog reviewerName={review.reviewerName} />
+                    <ReviewReportDialog reviewerName={name} />
                   </div>
                 </li>
-              ))}</ul>
+              })}</ul>
             </> : <p className="muted">CLB này chưa có đánh giá.</p>)}
           </section>
         </div>
@@ -131,22 +161,7 @@ function ClubProfile({ club }: { club: Club }) {
             </dl>
             {club.commitmentLevel && <p className="muted">{commitmentNotes[club.commitmentLevel]}</p>}
           </InfoPanel>
-          <InfoPanel title="Điều kiện và tuyển thành viên" icon={<Users size={21} />}>
-            <InfoList items={club.requirements} />
-            <dl className="info-dl info-dl-stacked">
-              <div><dt>Đối với người mới</dt><dd>{club.beginnerRequirements || notUpdated}</dd></div>
-              <div><dt>Thời gian tuyển</dt><dd>{club.recruitmentPeriod || notUpdated}</dd></div>
-              <div><dt>Tiêu chí tuyển</dt><dd>{club.recruitmentCriteria || notUpdated}</dd></div>
-              <div>
-                <dt>Link tuyển thành viên</dt>
-                <dd><ExternalLinkText url={club.applicationUrl} label="Xem thông tin tuyển thành viên" fallback={notUpdated} /></dd>
-              </div>
-              <div>
-                <dt>Fanpage CLB</dt>
-                <dd><ExternalLinkText url={club.fanpageUrl} label="Mở fanpage" fallback={notUpdated} /></dd>
-              </div>
-            </dl>
-          </InfoPanel>
+          <Recruitment club={club} />
           <InfoPanel title="Nguồn thông tin" icon={<Link2 size={21} />}>
             <ClubSource club={club} />
             <p className="muted">Cập nhật gần nhất · {formatDate(club.lastUpdatedAt)}</p>
